@@ -7,9 +7,12 @@ namespace ft
 	// ======================
 
 	template <class T, class Allocator>
-	ft::vector<T, Allocator>::vector(const Allocator& alloc)
+	ft::vector<T, Allocator>::vector(const Allocator& alloc) 
 	{
-		// to do
+		_data = 0;
+		_size = 0;
+		_allocator = alloc;
+		_capacity = 0;
 	}
 
 	template <class T, class Allocator>
@@ -34,7 +37,10 @@ namespace ft
 	template <class T, class Allocator>
 	ft::vector<T, Allocator>::~vector()
 	{
-		// to do
+		for (size_type i = 0; i < _size; i++)
+			_allocator.destroy(_data + i);
+		if (_capacity)
+			_allocator.deallocate(_data, _capacity);
 	}
 
 	// =====================
@@ -67,7 +73,7 @@ namespace ft
 	typename ft::vector<T, Allocator>::allocator_type
 	ft::vector<T, Allocator>::get_allocator() const
 	{
-		// to do
+		return _allocator;
 	}
 
 	// =====================
@@ -78,56 +84,56 @@ namespace ft
 	typename ft::vector<T, Allocator>::iterator
 	ft::vector<T, Allocator>::begin()
 	{
-		// to do
+		return iterator(_data); // to test
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::const_iterator
 	ft::vector<T, Allocator>::begin() const
 	{
-		// to do
+		return const_iterator(_data); // to test
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::iterator
 	ft::vector<T, Allocator>::end()
 	{
-		// to do
+		return iterator(_data + _size); // to test
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::const_iterator
 	ft::vector<T, Allocator>::end() const
 	{
-		// to do
+		return const_iterator(_data + _size); // to test
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::reverse_iterator
 	ft::vector<T, Allocator>::rbegin()
 	{
-		// to do
+		return reverse_iterator(_data + (_size - 1)); // to test
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::const_reverse_iterator
 	ft::vector<T, Allocator>::rbegin() const
 	{
-		// to do
+		return const_reverse_iterator(_data + (_size - 1)); // to test
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::reverse_iterator
 	ft::vector<T, Allocator>::rend()
 	{
-		// to do
+		return reverse_iterator(_data + (_size - 1)); // to test
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::const_reverse_iterator
 	ft::vector<T, Allocator>::rend() const
 	{
-		// to do
+		return const_reverse_iterator(_data + (_size - 1)); // to test
 	}
 
 	// ====================
@@ -159,7 +165,7 @@ namespace ft
 	typename ft::vector<T, Allocator>::size_type
 	ft::vector<T, Allocator>::capacity() const
 	{
-		return _size;	// to do
+		return _capacity;
 	}
 
 	template <class T, class Allocator>
@@ -173,7 +179,18 @@ namespace ft
 	void
 	ft::vector<T, Allocator>::reserve(size_type n)
 	{
-		// to do
+		if (n > _capacity)
+		{
+			_capacity = n;
+			T* tmp = _allocator.allocate(n);
+			for (size_type i = 0; i < _size; i++)
+				_allocator.construct(tmp + i, *(_data + i));
+			for (size_type i = 0; i < _size; i++)
+				_allocator.destroy(_data + i);
+			if (_size)
+				_allocator.deallocate(_data, _size);
+			_data = tmp;
+		}
 	}
 
 	// ======================
@@ -184,55 +201,58 @@ namespace ft
 	typename ft::vector<T, Allocator>::reference
 	ft::vector<T, Allocator>::operator[](size_type n)
 	{
-		// to do
+		return *(_data + n);
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::const_reference
 	ft::vector<T, Allocator>::operator[](size_type n) const
 	{
-		// to do
+		return *(_data + n);
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::const_reference
 	ft::vector<T, Allocator>::at(size_type n) const
 	{
-	
+		range_check(n);
+		return *(_data + n);
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::reference
 	ft::vector<T, Allocator>::at(size_type n)
 	{
-		// to do
+		range_check(n);
+		return *(_data + n);
 	}
+
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::reference
 	ft::vector<T, Allocator>::front()
 	{
-		// to do
+		return *_data;
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::const_reference
 	ft::vector<T, Allocator>::front() const
 	{
-		// to do
+		return *_data;
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::reference
 	ft::vector<T, Allocator>::back()
 	{
-		// to do
+		return *(_data + _size - 1);
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::const_reference
 	ft::vector<T, Allocator>::back() const
 	{
-		// to do
+		return *(_data + _size - 1);
 	}
 
 	// =====================
@@ -243,21 +263,38 @@ namespace ft
 	void
 	ft::vector<T, Allocator>::push_back(const T& x)
 	{
-		
+		if (_capacity <= _size)
+		{
+			if (_capacity == 0)
+				_capacity = 1;
+			else
+				_capacity *= 2;
+			T* tmp = _allocator.allocate(_capacity);
+			for (size_type i = 0; i < _size; i++)
+				_allocator.construct(tmp + i, *(_data + i));
+			for (size_type i = 0; i < _size; i++)
+				_allocator.destroy(_data + i);
+			if (_size)
+				_allocator.deallocate(_data, _size);
+			_data = tmp;
+		}
+		_allocator.construct(_data + _size, x);
+		_size++;
 	}
 
 	template <class T, class Allocator>
 	void
 	ft::vector<T, Allocator>::pop_back()
 	{
-		// to do
+		if (_size)
+			_allocator.destroy(_data + --_size);
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::iterator
 	ft::vector<T, Allocator>::insert(iterator position, const T& x)
 	{
-		
+		// to do
 	}
 
 	template <class T, class Allocator>
@@ -302,6 +339,22 @@ namespace ft
 	ft::vector<T, Allocator>::clear()
 	{
 		// to do
+	}
+
+	// =====================
+	//	  Private-Members
+	// =====================
+
+	template <class T, class Allocator>
+	void
+	ft::vector<T, Allocator>::range_check(size_type n)
+	{
+		if (n >= this->size())
+		{
+			std::string error("ft::vector::range_check: n (which is " + ft::to_string(n)
+				+ ") >= this->size() (which is " + ft::to_string(this->size()) + ")");
+			throw ft::runtime_error(error);
+		}
 	}
 
 	// =====================
