@@ -6,6 +6,7 @@
 #include "string.hpp"
 #include "stdexcept.hpp"
 #include "cstddef.hpp"
+#include "type_traits.hpp"
 #include "vector_iterator.hpp"
 
 namespace ft
@@ -36,7 +37,7 @@ namespace ft
 			~vector();
 			vector<T,Allocator>& operator=(const vector<T,Allocator>& x);
 			template <class InputIterator>
-			void assign(InputIterator first, InputIterator last);
+			void assign(InputIterator first, InputIterator last,  typename ft::enable_if<!ft::is_integral<InputIterator>::value>::type* = 0);
 			void assign(size_type n, const T& u);
 			allocator_type get_allocator() const;
 			// iterators:

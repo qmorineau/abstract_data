@@ -57,16 +57,26 @@ namespace ft
 	template <class T, class Allocator>
 	template <class InputIterator>
 	void
-	ft::vector<T, Allocator>::assign(InputIterator first, InputIterator last)
+	ft::vector<T, Allocator>::assign(InputIterator first, InputIterator last, typename ft::enable_if<!ft::is_integral<InputIterator>::value>::type*)
 	{
+		(void) first; (void) last;
 		// to do
 	}
-
 	template <class T, class Allocator>
 	void
 	ft::vector<T, Allocator>::assign(size_type n, const T& u)
 	{
+		for (size_type i = 0; i < _capacity; ++i)
+		{
+			if (i > _size && i > n)
+				break;
+			if (i < _size)
+				_allocator.destroy(_data + i);
+			_allocator.construct(_data + i, u);
+		}
+		_size = n;
 		// to do
+		// test with n > _size && n > _capacity
 	}
 
 	template <class T, class Allocator>
