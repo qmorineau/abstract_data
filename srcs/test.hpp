@@ -3,8 +3,10 @@
 #define TEST_HPP
 
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <cassert>
+#include <sys/time.h>
 
 #include <exception>
 #include <stdexcept>
@@ -21,6 +23,28 @@
 	namespace nm = ft;
 	# define NAMESPACE_NAME "ft"
 #endif
+
+class Timer
+{
+	public:
+		Timer(const std::string& label) : _label(label)
+		{
+			gettimeofday(&_start, NULL);
+		}
+		~Timer()
+		{
+			struct timeval end;
+			gettimeofday(&end, NULL);
+
+			long seconds = end.tv_sec - _start.tv_sec;
+			long useconds = end.tv_usec - _start.tv_usec;
+			long elasped = seconds * 1000000 + useconds;
+			std::cerr << _label << ": " << elasped << " useconds"<< std::endl;
+		}
+	private:
+		std::string _label;
+		static struct timeval _start;
+};
 
 // test types
 enum TestType
@@ -43,6 +67,11 @@ enum CommonModifier
 };
 enum ElementAccessModifier
 {
+	MOD_AT,
+	MOD_OPERATOR_SQUARE_BRACKET,
+	MOD_FRONT,
+	MOD_BACK,
+	MOD_DATA
 };
 enum IteratorModifier
 {
@@ -53,12 +82,31 @@ enum IteratorModifier
 };
 enum CapacityModifier
 {
+	MOD_EMPTY,
+	MOD_SIZE,
+	MOD_MAX_SIZE,
+	MOD_RESERVE,
+	MOD_CAPACITY
 };
 enum ModifiersFuncModifier
 {
+	MOD_CLEAR,
+	MOD_INSERT,
+	MOD_ERASE,
+	MOD_PUSH_BACK,
+	MOD_POP_BACK,
+	MOD_RESIZE,
+	MOD_SWAP
 };
 enum NonMemberModifier
 {
+	MOD_IS_EQUAL,
+	MOD_IS_DIFFERENT,
+	MOD_IS_LESSER_EQUAL,
+	MOD_IS_LESSER,
+	MOD_IS_GREATER_EQUAL,
+	MOD_IS_GREATER,
+	MOD_SWAP_SPECIALIZATION
 };
 
 // container traits (func)
@@ -99,10 +147,10 @@ struct container_traits_default
 		// non member
 		has_is_equal_operator = 0,
 		has_is_different_operator = 0,
-		has_is_lesser_operator = 0,
-		has_is_greater_operator = 0,
 		has_is_lesser_equal_operator = 0,
+		has_is_lesser_operator = 0,
 		has_is_greater_equal_operator = 0,
+		has_is_greater_operator = 0,
 		has_swap_specialization = 0
 	};
 };
@@ -200,6 +248,15 @@ template <typename Container>
 void test_non_member_func();
 
 void test_vector();
+
+// Helper to fill container
+template <typename Container>
+void fill_n(Container& c, std::size_t n);
+
+template <typename Container>
+typename Container::value_type generate_value(std::size_t n);
+
+#include "value_generator.tpp"
 
 #include "2_test_common_func.tpp"
 #include "2_test_capacity_func.tpp"

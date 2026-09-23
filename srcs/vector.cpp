@@ -48,54 +48,6 @@ static void test_vector_type()
 	test_type<const char*>("const char*");
 }
 
-static void test_vector_at()
-{
-	std::cout << "===== Test: vector.at() =====" << std::endl;
-	nm::vector<int> test;
-	test.push_back(1);
-	try
-	{
-		int& i = test.at(0);
-		const int& j = test.at(0);
-		std::cout << "&=" << i << ", " << "const& = " << j << std::endl;
-		i++;
-		std::cout << "&=" << i << ", " << "const& = " << j << std::endl;
-		std::cout << test.at(1) << std::endl;
-	}
-	catch(const nm::exception& e)
-	{
-		std::cerr << e.what() << '\n';
-	}
-}
-
-static void test_vector_front()
-{
-	std::cout << "===== Test: vector.front() =====" << std::endl;
-	nm::vector<int> test;
-	test.push_back(19);
-	test.push_back(42);
-	int& i = test.front();
-	const int& j = test.front();
-	std::cout << "&=" << i << ", " << "const& = " << j << std::endl;
-	i++;
-	std::cout << "&=" << i << ", " << "const& = " << j << std::endl;
-	std::cout << test.front() << std::endl;
-}
-
-static void test_vector_back()
-{
-	std::cout << "===== Test: vector.back() =====" << std::endl;
-	nm::vector<int> test;
-	test.push_back(19);
-	test.push_back(42);
-	int& i = test.back();
-	const int& j = test.back();
-	std::cout << "&=" << i << ", " << "const& = " << j << std::endl;
-	i++;
-	std::cout << "&=" << i << ", " << "const& = " << j << std::endl;
-	std::cout << test.back() << std::endl;
-}
-
 static void test_capacity()
 {
 	std::cout << "===== Test: vector.capacity() =====" << std::endl;
@@ -106,39 +58,6 @@ static void test_capacity()
 		print_vector(test, 0, test.size());
 		test.push_back(i);
 	}
-}
-
-static void test_push_back()
-{
-	std::cout << "===== Test: vector.push_back() =====" << std::endl;
-	nm::vector<int> test;
-	for (int i = 0; i <= 17; i++)
-	{
-		test.push_back(i);
-		print_vector(test, 0, test.size());
-	}
-}
-
-static void test_pop_back()
-{
-	std::cout << "===== Test: vector.pop_back() =====" << std::endl;
-	nm::vector<std::string> test;
-	for (int i = 0; i <= 17; i++)
-	{
-		test.push_back(std::string(allocatedStr));
-		if (i != 0)
-			std::cout << " / ";
-		std::cout << "s=" << test.size();
-	}
-	std::cout << std::endl;
-	for (int i = 0; i <= 17; i++)
-	{
-		if (i != 0)
-			std::cout << " / ";
-		std::cout << "s=" << test.size();
-		test.pop_back();
-	}
-	std::cout << std::endl;
 }
 
 static void test_reserve()
@@ -301,12 +220,7 @@ void test_vector()
 	test_vector_assign();
 	test_vector_assign_it();
 	test_vector_type();
-	test_vector_at();
-	test_vector_front();	
-	test_vector_back();
 	test_capacity();
-	test_push_back();
-	test_pop_back();
 	test_resize();
 	test_reserve();
 	test_empty();
