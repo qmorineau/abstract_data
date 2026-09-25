@@ -1,16 +1,4 @@
-#include <vector>
-#include <iostream>
-
-#include "string.hpp"
-#include "vector.hpp"
-
-#ifdef STD
-	namespace nm = std;
-	# define NAMESPACE_NAME "std"
-#else
-	namespace nm = ft;
-	# define NAMESPACE_NAME "ft"
-#endif
+#include "test.hpp"
 
 const char* allocatedStr = "this is a long string to force heap allocation, at least 30 chars";
 
@@ -208,15 +196,54 @@ static void test_vector_assign_it()
 	}
 }
 
+static void test_insert()
+{
+	nm::vector<int> test;
+	test.insert(test.begin(), 10);
+	print_vector(test, 0, test.size());
+	test.insert(test.end(), 2, 67);
+	print_vector(test, 0, test.size());
+	nm::vector<int>::iterator it = test.begin();
+	++it;
+	test.insert(it, 19);
+	print_vector(test, 0, test.size());
+	it = test.begin();
+	++it;
+	++it;
+	test.insert(it, 42);
+	print_vector(test, 0, test.size());
+}
+
+static void test_erase()
+{
+	nm::vector<int> test;
+	for (int i = 0; i < 15; ++i)
+		test.push_back(i);
+	print_vector(test, 0, test.size());
+	test.erase(test.end());
+	print_vector(test, 0, test.size());
+	nm::vector<int> test2(test);
+	print_vector(test2, 0, test2.size());
+	test2.erase(test2.begin(), test2.end());
+	print_vector(test2, 0, test2.size());
+}
+
 void test_vector()
 {
-	std::vector<int> test;
-	test.push_back(1);
-	std::cout << test.data() << std::endl;
-	return; 
+	try
+	{
+		test_erase();
+	}
+	catch(const nm::exception& e)
+	{
+		std::cerr << e.what() << '\n';
+	}
+	
+	return;
 	std::cout << "=======================================" << std::endl 
 	<< "Testing " << NAMESPACE_NAME << "::vector" << std::endl
 	<< "=======================================" << std::endl;
+	test_insert();
 	test_vector_assign();
 	test_vector_assign_it();
 	test_vector_type();

@@ -7,32 +7,27 @@ namespace ft
 	// ======================
 
 	template <class T, class Allocator>
-	ft::vector<T, Allocator>::vector(const Allocator& alloc) 
+	ft::vector<T, Allocator>::vector(const Allocator& alloc) : _data(0), _size(0), _allocator(alloc), _capacity(0)
 	{
-		_data = 0;
-		_size = 0;
-		_allocator = alloc;
-		_capacity = 0;
 	}
 
 	template <class T, class Allocator>
-	ft::vector<T, Allocator>::vector(size_type n, const T& value, const Allocator& alloc)
+	ft::vector<T, Allocator>::vector(size_type n, const T& value, const Allocator& alloc) : _data(0), _size(0), _allocator(alloc), _capacity(0)
 	{
-		// to do
+		assign(n, value);
 	}
 
 	template <class T, class Allocator>
 	template <class InputIterator>
-	ft::vector<T, Allocator>::vector(InputIterator first, InputIterator last, const Allocator& alloc)
+	ft::vector<T, Allocator>::vector(InputIterator first, InputIterator last, const Allocator& alloc, typename ft::enable_if<!ft::is_integral<InputIterator>::value>::type*) : _data(0), _size(0), _allocator(alloc), _capacity(0)
 	{
-		// to do
+		assign(first, last);
 	}
 
 	template <class T, class Allocator>
-	ft::vector<T, Allocator>::vector(const vector<T,Allocator>& x)
+	ft::vector<T, Allocator>::vector(const vector<T,Allocator>& x) : _data(0), _size(0), _allocator(x._allocator), _capacity(0)
 	{
-		(void) x;
-		// to do
+		assign(x.begin(), x.end());
 	}
 
 	template <class T, class Allocator>
@@ -54,7 +49,15 @@ namespace ft
 	{
 		if (this != &x)
 		{
-			// todo
+			clear();
+			if (_capacity != x._capacity)
+			{
+				T* tmp = _allocator.allocate(x._capacity);
+				_allocator.deallocate(_data, _capacity);
+				_data = tmp;
+				_capacity = x._capacity;
+			}
+			assign(x.begin(), x.end());
 		}
 		return *this;
 	}
@@ -217,9 +220,10 @@ namespace ft
 		{
 			T* tmp = _allocator.allocate(n);
 			for (size_type i = 0; i < _size; i++)
-				_allocator.construct(tmp + i, *(_data + i));
-			for (size_type i = 0; i < _size; i++)
+			{
+				_allocator.construct(tmp + i, _data[i]);
 				_allocator.destroy(_data + i);
+			}
 			if (_capacity)
 				_allocator.deallocate(_data, _capacity);
 			_data = tmp;
@@ -318,15 +322,7 @@ namespace ft
 				new_size = 1;
 			else
 				new_size = _capacity * 2;
-			T* tmp = _allocator.allocate(new_size);
-			for (size_type i = 0; i < _size; i++)
-				_allocator.construct(tmp + i, *(_data + i));
-			for (size_type i = 0; i < _size; i++)
-				_allocator.destroy(_data + i);
-			if (_capacity)
-				_allocator.deallocate(_data, _capacity);
-			_capacity = new_size;
-			_data = tmp;
+			reserve(new_size);
 		}
 		_allocator.construct(_data + _size, x);
 		_size++;
@@ -344,51 +340,107 @@ namespace ft
 	typename ft::vector<T, Allocator>::iterator
 	ft::vector<T, Allocator>::insert(iterator position, const T& x)
 	{
-		// to do
+		size_type pos = static_cast<size_type>(position - begin());
+		insert(position, 1, x);
+		return begin() + pos;
 	}
 
 	template <class T, class Allocator>
 	void
 	ft::vector<T, Allocator>::insert(iterator position, size_type n, const T& x)
 	{
-		// to do
+		vector tmp(position, end());
+		size_type pos = static_cast<size_type>(position - begin());
+		if (_capacity < _size + n)
+		{
+			if (_capacity * 2 < _size + n)
+				reserve(_size + n);
+			else
+				reserve(_capacity * 2);
+		}
+		for (size_type i = 0; i < n; ++i)
+			_allocator.construct(_data + pos + i, x);
+		if (!tmp.empty())
+			insert(iterator(begin() + pos + n), tmp.begin(), tmp.end()--);
+		_size += n;
 	}
 
 	template <class T, class Allocator>
 	template <class InputIterator>
 	void
-	ft::vector<T, Allocator>::insert(iterator position,
-		InputIterator first, InputIterator last)
+	ft::vector<T, Allocator>::insert(iterator position, InputIterator first, InputIterator last, typename ft::enable_if<!ft::is_integral<InputIterator>::value>::type*)
 	{
-		// to do
+		size_type n = last - first;
+		vector tmp(position, end());
+		size_type pos = static_cast<size_type>(position - begin());
+		if (_capacity < _size + n)
+		{
+			if (_capacity * 2 < _size + n)
+				reserve(_size + n);
+			else
+				reserve(_capacity * 2);
+		}
+		for (; first != last; ++first)
+			_allocator.construct(_data + pos++, *first);
+		for (iterator it = tmp.begin(); it != tmp.end(); ++it)
+			_allocator.construct(_data + pos++, *it);
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::iterator
 	ft::vector<T, Allocator>::erase(iterator position)
 	{
-		// to do
+		size_type pos = position - begin();
+		_allocator.destroy(_data + pos);
+		for (; pos + 1 < _size; ++pos)
+		{
+			_allocator.construct(_data + pos, _data[pos + 1]);
+			_allocator.destroy(_data + pos + 1);
+		}
+		_size--;
+		return position;
+		// check return
 	}
 
 	template <class T, class Allocator>
 	typename ft::vector<T, Allocator>::iterator
 	ft::vector<T, Allocator>::erase(iterator first, iterator last)
 	{
-		// to do
+		size_type erase_begin = first - begin();
+		size_type erase_end = last - begin();
+		size_type diff = erase_end - erase_begin;
+		for (size_type tmp = erase_begin; tmp <= erase_end; ++tmp)
+			_allocator.destroy(_data + tmp);
+		for (; erase_end < _size; ++erase_end, ++erase_begin)
+		{
+			_allocator.destroy(_data + erase_end);
+			_allocator.construct(_data + erase_begin, _data[erase_end]);
+		}
+		_size -= diff;
+		return end();
+		// check return
 	}
 
 	template <class T, class Allocator>
 	void
-	ft::vector<T, Allocator>::swap(vector<T,Allocator>&)
+	ft::vector<T, Allocator>::swap(vector<T,Allocator>&other)
 	{
-		// to do
+		if (this != &other)
+		{
+			ft::swap(_data, other._data);
+			ft::swap(_size, other._size);
+			ft::swap(_allocator, other._allocator);
+			ft::swap(_capacity, other._capacity);
+		}
 	}
 
 	template <class T, class Allocator>
 	void
 	ft::vector<T, Allocator>::clear()
 	{
-		// to do
+		for (size_type i = 0; i < _size; i++)
+			_allocator.destroy(_data + i);
+		_size = 0;
 	}
 
 	// =====================
@@ -401,8 +453,10 @@ namespace ft
 	{
 		if (n >= this->size())
 		{
-			std::string msg("vector::range_check: n (which is " + ft::to_string(n)
-				+ ") >= this->size() (which is " + ft::to_string(this->size()) + ")");
+			std::string msg("vector::range_check: n (which is "
+				+ ft::to_string(n)
+				+ ") >= this->size() (which is "
+				+ ft::to_string(this->size()) + ")");
 			throw ft::out_of_range(msg);
 		}
 	}
@@ -461,6 +515,6 @@ namespace ft
 	void
 	swap(vector<T,Allocator>& x, vector<T,Allocator>& y)
 	{
-	
+		x.swap(y);
 	}
 }

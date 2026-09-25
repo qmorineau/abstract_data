@@ -12,6 +12,7 @@ INC_DIR = include
 
 # Include Paths
 INCLUDES = -I $(INC_DIR) \
+			-I $(SRC_DIR) \
 			
 
 SRC = $(shell find $(SRC_DIR) -name "*.cpp")
@@ -57,6 +58,10 @@ test: all
 	-./$(NAME) > output.ft 2> output.ft.time
 	-./$(NAME_STD) > output.std 2> output.std.time
 	-diff output.ft output.std
+
+ft: all
+	clear
+	./$(NAME)
 
 .PHONY: all re clean fclean test
 
