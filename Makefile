@@ -77,10 +77,14 @@ benchmark: all
 	./$(NAME_STD) benchmark > $(F_STD_TIME)
 	-awk -v seuil=$(SEUIL) -f $(AWK_FILE) $(F_FT_TIME) $(F_STD_TIME)
 	
-ft: all
+ft: $(NAME)
 	clear
 	./$(NAME)
 
-.PHONY: all re clean fclean test diff benchmark
+std: $(NAME_STD)
+	clear
+	./$(NAME_STD)
+
+.PHONY: all re clean fclean test diff benchmark ft std
 
 -include $(DEP)
