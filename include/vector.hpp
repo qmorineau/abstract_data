@@ -86,6 +86,7 @@ namespace ft
 			size_type		_capacity;
 
 			void range_check(size_type n) const;
+			void throw_out_of_range(size_type n) const;
 			template <class InputIt>
 			void insert_dispatch(iterator pos, InputIt first, InputIt last, input_iterator_tag);
 			template <class ForwardIt>
@@ -94,23 +95,17 @@ namespace ft
 	};
 	// operator
 	template <class T, class Allocator>
-	bool operator==(const ft::vector<T,Allocator>& x,
-		const ft::vector<T,Allocator>& y);
+	bool operator==(const ft::vector<T,Allocator>& x, const ft::vector<T,Allocator>& y);
 	template <class T, class Allocator>
-	bool operator< (const ft::vector<T,Allocator>& x,
-		const ft::vector<T,Allocator>& y);
+	bool operator< (const ft::vector<T,Allocator>& x, const ft::vector<T,Allocator>& y);
 	template <class T, class Allocator>
-	bool operator!=(const ft::vector<T,Allocator>& x,
-		const ft::vector<T,Allocator>& y);
+	bool operator!=(const ft::vector<T,Allocator>& x, const ft::vector<T,Allocator>& y);
 	template <class T, class Allocator>
-	bool operator> (const ft::vector<T,Allocator>& x,
-		const ft::vector<T,Allocator>& y);
+	bool operator> (const ft::vector<T,Allocator>& x, const ft::vector<T,Allocator>& y);
 	template <class T, class Allocator>
-	bool operator>=(const ft::vector<T,Allocator>& x,
-		const ft::vector<T,Allocator>& y);
+	bool operator>=(const ft::vector<T,Allocator>& x, const ft::vector<T,Allocator>& y);
 	template <class T, class Allocator>
-	bool operator<=(const ft::vector<T,Allocator>& x,
-		const ft::vector<T,Allocator>& y);
+	bool operator<=(const ft::vector<T,Allocator>& x, const ft::vector<T,Allocator>& y);
 	// specialized algorithms:
 	template <class T, class Allocator>
 	void swap(ft::vector<T,Allocator>& x, ft::vector<T,Allocator>& y);

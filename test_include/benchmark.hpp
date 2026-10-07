@@ -6,6 +6,7 @@
 #include <string>
 
 #include "container_traits.hpp"
+#include "helper.hpp"
 
 class Timer
 {
@@ -20,7 +21,7 @@ class Timer
 			clock_gettime(CLOCK_MONOTONIC, &end);
 
 			long ns = (end.tv_sec - _start.tv_sec) * 1e9 + (end.tv_nsec - _start.tv_nsec);
-			std::cout << _label << ": " << ns << " useconds"<< std::endl;
+			std::cout << _label << ": " << ns << " nseconds"<< std::endl;
 		}
 	private:
 		std::string 	_label;
@@ -34,9 +35,10 @@ class TimerAccum
 		{}
 		~TimerAccum()
 		{
-			std::cout << _label << ": " << _total << " useconds"<< std::endl;
+			std::cout << _label << ": " << _total << " nseconds"<< std::endl;
 		}
 		double& total() {return _total;}
+		double& operator*() {return _total;};
 	private:
 		std::string 	_label;
 		double			_total;
@@ -61,8 +63,20 @@ class Accum
 };
 
 
-#include "template/benchmark.tpp"
+#include "template/benchmark/benchmark.tpp"
+#include "template/benchmark/bench_common.tpp"
+#include "template/benchmark/bench_element_access.tpp"
+#include "template/benchmark/bench_modifier.tpp"
+#include "template/benchmark/bench_non_member.tpp"
 
-void benchmark();
+template <class C>
+void bench_common(const std::string& name);
+template <class C>
+void bench_element_access(const std::string& name);
+template <class C>
+void bench_modifier(const std::string& name);
+template <class C>
+void bench_non_member(const std::string& name);
+
 
 #endif
