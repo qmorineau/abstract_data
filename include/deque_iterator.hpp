@@ -3,9 +3,9 @@
 
 #include "iterator.hpp"
 #include "cstddef.hpp"
-
-template <class T, class Allocator = std::allocator<T> >
-class deque;
+#include "deque_constants.hpp"
+#include "deque_position.hpp"
+#include "vector.hpp"
 
 namespace ft
 {
@@ -21,7 +21,7 @@ namespace ft
  
 			// construct / destruct / copy
 			deque_iterator(void);
-			deque_iterator(deque<T>* owner, ft::size_t map_idx, ft::size_t offset);
+			deque_iterator(const vector<T*>* map, ft::size_t map_idx, ft::size_t offset);
 			template <class T2, class Pointer2, class Reference2>
 			deque_iterator(const deque_iterator<T2, Pointer2, Reference2>& other);
 			~deque_iterator();
@@ -51,12 +51,12 @@ namespace ft
 			bool operator<=(const deque_iterator&) const;
 			bool operator>=(const deque_iterator&) const;
 
-			// getter
-			pointer base(void) const;
+			// base
+			deque_position base(void) const;
 		private:
-			deque<T>*	_owner;
-			ft::size_t	_map_idx;
-			ft::size_t	_offset;
+			const vector<T*>*	_map;
+			ft::size_t			_map_idx;
+			ft::size_t			_offset;
 	};
 	// non-members
 	template <class T, class Pointer, class Reference>
@@ -70,6 +70,6 @@ namespace ft
 	bool operator!=(const deque_iterator<T, Pointer1, Reference1>& x, const deque_iterator<T, Pointer2, Reference2>& y);
 }
 
-// #include "deque_iterator.tpp"
+#include "deque_iterator.tpp"
 
 #endif

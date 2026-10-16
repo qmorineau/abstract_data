@@ -4,8 +4,9 @@
 #include <memory>
 
 #include "cstddef.hpp"
+#include "deque_constants.hpp"
+#include "deque_position.hpp"
 #include "deque_iterator.hpp"
-#include "deque_chunk.hpp"
 #include "vector.hpp"
 
 namespace ft
@@ -36,7 +37,7 @@ namespace ft
 			~deque();
 			deque<T,Allocator>& operator=(const deque<T,Allocator>& x);
 			template <class InputIterator>
-			void assign(InputIterator first, InputIterator last);
+			void assign(InputIterator first, InputIterator last, typename ft::enable_if<!ft::is_integral<InputIterator>::value>::type* = 0);
 			void assign(size_type n, const T& t);
 			allocator_type get_allocator() const;
 			// iterators:
@@ -68,7 +69,7 @@ namespace ft
 			iterator insert(iterator position, const T& x);
 			void insert(iterator position, size_type n, const T& x);
 			template <class InputIterator>
-			void insert (iterator position, InputIterator first, InputIterator last);
+			void insert (iterator position, InputIterator first, InputIterator last, typename ft::enable_if<!ft::is_integral<InputIterator>::value>::type* = 0);
 			void pop_front();
 			void pop_back();
 			iterator erase(iterator position);
@@ -76,16 +77,26 @@ namespace ft
 			void swap(deque<T,Allocator>&);
 			void clear();
 		private:
-			// const ft::size_t	_element_per_chunk;
-			// ft::size_t			_block_size;
-			ft::vector<ft::Chunk<T>*>	_map;
+			allocator_type	_allocator;
+			ft::vector<T*>	_map;
+			
+			deque_position _start;
+			deque_position _end;
 
-			ft::size_t			_start_node;
-			ft::size_t			_start_offset;
-			ft::size_t			_end_node;
-			ft::size_t			_end_offset;
+			ft::size_t	_size;
 
-			ft::size_t			_size;
+			template <class InputIt>
+			void insert_dispatch(iterator pos, InputIt first, InputIt last, input_iterator_tag);
+			template <class ForwardIt>
+			void insert_dispatch(iterator pos, ForwardIt first, ForwardIt last, forward_iterator_tag);
+			template <class InputIt>
+			void assign_dispatch(InputIt first, InputIt last, input_iterator_tag);
+			template <class ForwardIt>
+			void assign_dispatch(ForwardIt first, ForwardIt last, forward_iterator_tag);
+			void destroy_all();
+			void throw_out_of_range(size_type n) const;
+			void init_deque();
+			T* create_chunk();
 	};
 	// operator
 	template <class T, class Allocator>
