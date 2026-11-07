@@ -5,10 +5,12 @@
 
 #include "rbtree_iterator.hpp"
 #include "rbtree_node.hpp"
+#include "stdexcept.hpp"
 #include "guards.hpp"
 #include "functional.hpp"
 #include "vector.hpp"
 #include "queue.hpp"
+#include "utility.hpp"
 
 namespace ft
 {
@@ -53,21 +55,31 @@ namespace ft
 				bool		empty() const;
 				size_t		size() const;
 				size_type	max_size() const;
+				// element access:
+				reference at(const Key& key);
+				const_reference at(const Key& key) const;
+				reference operator[](const Key& key);
 				// modifier:
 				iterator	insert(const T& value);
 				iterator	insert(iterator pos, const T& value);
 				template <class InputIterator>
 				void		insert(InputIterator first, InputIterator last, typename enable_if<!is_integral<InputIterator>::value>::type* = 0);
+				void		erase(iterator position);
+				size_type	erase(const Key& x);
+				void		erase(iterator first, iterator last);
 				void 		clear();
 				// observers:
 				Compare			key_comp() const;
 				// operations:
 				iterator		find(const Key& x);
 				const_iterator	find(const Key& x) const;
+				size_type		count(const Key& x) const;
 				iterator		lower_bound(const Key& x);
 				const_iterator	lower_bound(const Key& x) const;
 				iterator		upper_bound(const Key& x);
 				const_iterator	upper_bound(const Key& x) const;
+				pair<iterator, iterator>				equal_range(const Key& x);
+				pair<const_iterator, const_iterator>	equal_range(const Key& x) const;
 			private:
 				typedef typename Allocator::template rebind<rbtree_node<T> >::other	node_allocator;
 
@@ -84,9 +96,9 @@ namespace ft
 				void rotate_right(node_pointer y);
 				void fix_insert(node_pointer z);
 				void transplant(node_pointer u, node_pointer v);
-				void delete_data(T value);
+				void delete_data(node_pointer& z);
 				void fix_delete(node_pointer x);
-				node_pointer search(node_pointer node, Key key);
+				node_pointer search(node_pointer node, const Key& key);
 				node_pointer minimum(node_pointer node);
 				// utils
 				template <class InputIt>
@@ -96,12 +108,14 @@ namespace ft
 				void			destroy_all();
 				void			clear_sub_tree(node_pointer subtree);
 				void			update_sentinel(node_pointer new_node);
+				void			update_sentinel();
 				node_pointer	new_node(const T& value);
 				void			init_sentinel();
 				bool			is_valid_tree() const;
 			public:
 				void print() const
 				{
+					std::cout << "size = " << _size << std::endl;
 					std::cout << "is valid: " << (is_valid_tree() == true ? "true" : "false") << std::endl;
 					queue<node_pointer> q;
 					q.push(_root);

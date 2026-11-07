@@ -164,6 +164,15 @@ namespace ft
 	map<Key,T,Compare,Allocator>::at(const Key& key)
 	{
 		// Complexity: O(log(size()))
+		try
+		{
+			reference pair = _tree.at(key);
+			return pair.second;
+		}
+		catch(const ft::out_of_range&)
+		{
+			throw ft::out_of_range("map::at");
+		}	
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -171,6 +180,15 @@ namespace ft
 	map<Key,T,Compare,Allocator>::at(const Key& key) const
 	{
 		// Complexity: O(log(size()))
+		try
+		{
+			const_reference pair = _tree.at(key);
+			return pair.second;
+		}
+		catch(const ft::out_of_range&)
+		{
+			throw ft::out_of_range("map::at");
+		}	
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -178,6 +196,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::operator[](const key_type& x)
 	{
 		// Complexity: O(log(size()))
+		return _tree[x];
 	}
 
 	// =====================
@@ -224,6 +243,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::erase(iterator position)
 	{
 		// Complexity: amortized O(1)
+		_tree.erase(position);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -231,6 +251,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::erase(const key_type& x)
 	{
 		// Complexity: O(size() + count(x))
+		return _tree.erase(x);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -238,6 +259,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::erase(iterator first, iterator last)
 	{
 		// Complexity: O(size() + distance(first, last))
+		_tree.erase(first, last);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -303,6 +325,7 @@ namespace ft
 	{
 		// N = elements found
 		// Complexity: O(log(size()) + N)
+		return _tree.count(x);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -310,6 +333,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::lower_bound(const key_type& x)
 	{
 		// Complexity: O(log(size())
+		return _tree.lower_bound(x);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -317,6 +341,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::lower_bound(const key_type& x) const
 	{
 		// Complexity: O(log(size())
+		return _tree.lower_bound(x);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -324,6 +349,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::upper_bound(const key_type& x)
 	{
 		// Complexity: O(log(size())
+		return _tree.upper_bound(x);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -331,6 +357,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::upper_bound(const key_type& x) const
 	{
 		// Complexity: O(log(size())
+		return _tree.upper_bound(x);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -338,6 +365,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::equal_range(const key_type& x)
 	{
 		// Complexity: O(log(size())
+		return _tree.equal_range(x);
 	}
 
 	template <class Key, class T, class Compare, class Allocator>
@@ -346,6 +374,7 @@ namespace ft
 	map<Key,T,Compare,Allocator>::equal_range(const key_type& x) const
 	{
 		// Complexity: O(log(size())
+		return _tree.equal_range(x);
 	}
 
 	// =====================
