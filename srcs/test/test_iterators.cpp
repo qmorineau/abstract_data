@@ -39,7 +39,10 @@ struct test_it_dereference
 	{
 		std::cout << "===== Iterator::operator*() =====" << std::endl;
 		for (; first != last; ++first)
-			std::cout << *first << "|";
+		{
+			print_value(*first);
+			std::cout << "|";
+		}
 		std::cout << std::endl;
 	}
 };
@@ -55,7 +58,10 @@ struct test_it_pre_increment
 			Iterator& ret = ++first;
 			std::cout << (&ret == &first) << "|";
 			if (ret != last)
-				std::cout << "it" << *first;
+			{
+				std::cout << "it";
+				print_value(*first);
+			}
 			std::cout << "|";
 		}
 		std::cout << std::endl;
@@ -72,10 +78,16 @@ struct test_it_post_increment
 		{
 			Iterator ret = first++;
 			if (ret != last)
-				std::cout << "ret" << *ret;
+			{
+				std::cout << "ret";
+				print_value(*ret);
+			}
 			std::cout << "|";
 			if (first != last)
-				std::cout << "it" << *first;
+			{
+				std::cout << "it";
+				print_value(*first);
+			}
 			std::cout << "|";
 		}
 		std::cout << std::endl;
@@ -96,7 +108,11 @@ struct test_it_pre_decrement
 			Iterator& ret = --second;
 			std::cout << (&ret == &second) << "|";
 			if (ret != last)
-				std::cout << "ret" << *ret << "|";
+			{
+				std::cout << "ret";
+				print_value(*ret);
+				std::cout << "|";
+			}
 		}
 		std::cout << std::endl;
 	}
@@ -113,10 +129,16 @@ struct test_it_post_decrement
 		{
 			Iterator ret = second--;
 			if (ret != last)
-				std::cout << "ret" << *ret;
+			{
+				std::cout << "ret";
+				print_value(*ret);
+			}
 			std::cout << "|";
 			if (second != first)
-				std::cout << "it" << *second;
+			{
+				std::cout << "it";
+				print_value(*second);
+			}
 			std::cout << "|";
 		}
 		std::cout << std::endl;
@@ -137,14 +159,16 @@ struct test_it_increment_n
 		{
 			Iterator tmp = first;
 			Iterator ret = tmp + i;
-			std::cout << *ret  << "|";
+			print_value(*ret);
+			std::cout << "|";
 		}
 		std::cout << std::endl << "negative nbr: ";
 		for (difference_type i = -1; i >= -max_diff; --i)
 		{
 			Iterator tmp = last;
 			Iterator ret = tmp + i;
-			std::cout << *ret  << "|";
+			print_value(*ret);
+			std::cout << "|";
 		}
 		std::cout << std::endl;
 	}
@@ -162,14 +186,22 @@ struct test_it_n_add_iterator
 		{
 			Iterator ret1 = i + first;
 			Iterator ret2 = first + i;
-			std::cout << (ret1 == ret2) << "|" << *ret1 << "|" << *ret2 << "|";
+			std::cout << (ret1 == ret2) << "|";
+			print_value(*ret1);
+			std::cout << "|";
+			print_value(*ret2);
+			std::cout << "|";
 		}
 		std::cout << std::endl << "negative nbr: ";
 		for (difference_type i = -1; i >= -max_diff; --i)
 		{
 			Iterator ret1 = i + last;
 			Iterator ret2 = last + i;
-			std::cout << (ret1 == ret2) << "|" << *ret1 << "|" << *ret2 << "|";
+			std::cout << (ret1 == ret2) << "|";
+			print_value(*ret1);
+			std::cout << "|";
+			print_value(*ret2);
+			std::cout << "|";
 		}
 		std::cout << std::endl;
 	}
@@ -187,14 +219,16 @@ struct test_it_decrement_n
 		{
 			Iterator tmp = last;
 			Iterator ret = tmp - i;
-			std::cout << *ret  << "|";
+			print_value(*ret);
+			std::cout << "|";
 		}
 		std::cout << std::endl << "negative nbr: ";
 		for (difference_type i = -1; i > -max_diff; --i)
 		{
 			Iterator tmp = first;
 			Iterator ret = tmp - i;
-			std::cout << *ret  << "|";
+			print_value(*ret);
+			std::cout << "|";
 		}
 		std::cout << std::endl;
 	}
@@ -227,14 +261,18 @@ struct test_it_add_n
 		{
 			Iterator tmp = first;
 			Iterator& ret = (tmp += i);
-			std::cout << (&ret == &tmp) << "|" << *ret << "|";
+			std::cout << (&ret == &tmp) << "|";
+			print_value(*ret);
+			std::cout << "|";
 		}
 		std::cout << std::endl << "negative nbr: ";
 		for (difference_type i = -1; i >= -max_diff; --i)
 		{
 			Iterator tmp = last;
 			Iterator& ret = (tmp += i);
-			std::cout << (&ret == &tmp) << "|" << *ret << "|";
+			std::cout << (&ret == &tmp) << "|";
+			print_value(*ret);
+			std::cout << "|";
 		}
 		std::cout << std::endl;
 	}
@@ -252,14 +290,18 @@ struct test_it_subtract_n
 		{
 			Iterator tmp = last;
 			Iterator& ret = (tmp -= i);
-			std::cout << (&ret == &tmp) << "|" << *ret << "|";
+			std::cout << (&ret == &tmp) << "|";
+			print_value(*ret);
+			std::cout << "|";
 		}
 		std::cout << std::endl << "negative nbr: ";
 		for (difference_type i = 0; i > -max_diff; --i)
 		{
 			Iterator tmp = first;
 			Iterator& ret = (tmp -= i);
-			std::cout << (&ret == &tmp) << "|" << *ret << "|";
+			std::cout << (&ret == &tmp) << "|";
+			print_value(*ret);
+			std::cout << "|";
 		}
 		std::cout << std::endl;
 	}
@@ -496,12 +538,39 @@ static void test_it_container_type(std::string type)
 	test_iterator_dispatch_conversion(c, category());
 }
 
+// Seq
+
 template <template <typename, typename> class Container>
 static void test_it_seq_container(std::string name)
 {
 	test_it_container_type<Container<int, std::allocator<int> > >(name + "<int>");
 	test_it_container_type<Container<std::string, std::allocator<std::string> > >(name + "<std::string>");
 	test_it_container_type<Container<Foo, std::allocator<Foo> > >(name + "<Foo>");
+}
+
+// Associative
+
+template <template <typename, typename, typename, typename> class Container, class K, class V>
+static void test_it_map_associative_container_value_type(std::string& name, std::string& key, std::string value)
+{
+	test_it_container_type<Container<K,V,std::less<K>,std::allocator<ns::pair<const K,V> > > >(name + "<" + key + "," + value + ",std::less<pair<" + key + "," + value + "> > >");
+	test_it_container_type<Container<K,V,std::greater<K>,std::allocator<ns::pair<const K,V> > > >(name + "<" + key + "," + value + ",std::greater<pair<" + key + "," + value + "> > >");
+}
+
+template <template <typename, typename, typename, typename> class Container, class K>
+static void test_it_map_associative_container_key_type(std::string& name, std::string key)
+{
+	test_it_map_associative_container_value_type<Container, K, int>(name, key, "int");
+	// test_it_map_associative_container_value_type<Container<std::string, std::allocator<std::string> > >(name + "<std::string>");
+	// test_it_map_associative_container_value_type<Container<Foo, std::allocator<Foo> > >(name + "<Foo>");
+}
+
+template <template <typename, typename, typename, typename> class Container>
+static void test_it_map_associative_container(std::string name)
+{
+	test_it_map_associative_container_key_type<Container, int>(name, "int");
+	// test_it_map_associative_container_key_type<Container<std::string, std::allocator<std::string> > >(name + "<std::string>");
+	// test_it_map_associative_container_key_type<Container<Foo, std::allocator<Foo> > >(name + "<Foo>");
 }
 
 void test_iterators()
@@ -512,9 +581,11 @@ void test_iterators()
 	std::cout << "=======================================" << std::endl 
 	<< "Testing Vector Iterator" << std::endl
 	<< "=======================================" << std::endl;
-	test_it_seq_container<ns::vector>("vector");
-	test_it_seq_container<ns::list>("list");
-	test_it_seq_container<ns::deque>("deque");
+	// test_it_seq_container<ns::vector>("vector");
+	// test_it_seq_container<ns::list>("list");
+	// test_it_seq_container<ns::deque>("deque");
+
+	test_it_map_associative_container<ns::map>("map");
 
 	// test_container<ns::vector<int>, int>(true, "vector<int>");
 	// test_pointer<ns::vector>();

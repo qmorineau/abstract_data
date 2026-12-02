@@ -2,6 +2,7 @@
 #define MAP_HPP
 
 #include <memory>
+#include <iostream>
 
 #include "functional.hpp"
 #include "utility.hpp"

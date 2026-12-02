@@ -21,8 +21,8 @@ namespace ft
 			rbtree_node*	parent;
 
 			rbtree_node(node_color c = RED, T v = 0) :
-				value(v),
 				color(c),
+				value(v),
 				left(0),
 				right(0),
 				parent(0)

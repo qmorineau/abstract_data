@@ -328,13 +328,76 @@ struct test_erase_it
 };
 
 template <typename Container>
-struct test_erase_key
+struct test_associative_erase_pos
+{
+	static void run()
+	{
+		std::cout << "===== Test: erase(iterator pos) =====" << std::endl;
+		typedef typename Container::iterator iterator;
+
+		Container c = fill_n<Container>(15);
+		iterator it;
+		print<Container>(c);
+		c.erase(c.begin());
+		print<Container>(c);
+		it = c.begin();
+		std::advance(it, 5);
+		c.erase(it);
+		print<Container>(c);
+		it = c.begin();
+		std::advance(it, 12);
+		c.erase(it);
+		print<Container>(c);
+	}
+};
+
+template <typename Container>
+struct test_associative_erase_key
 {
 	static void run()
 	{
 		std::cout << "===== Test: erase(key) =====" << std::endl;
-		// to do
-		assert(true == false);
+		typedef typename Container::size_type size_type;
+
+		size_type size = 150;
+		Container c = fill_n<Container>(size);
+		for (size_t i = size; i > 0; --i)
+		{
+			size_type ret = c.erase(generate_value<Container>(i).first);
+			std::cout << ret << "|";
+		}
+		std::cout << std::endl;
+	}
+};
+
+template <typename Container>
+struct test_associative_erase_it
+{
+
+	static void run()
+	{
+		std::cout << "===== Test: erase(iterator first, iterator last) =====" << std::endl;
+		typedef typename Container::iterator iterator;		
+
+		Container c = fill_n<Container>(150);
+		iterator it;
+		iterator first;
+		iterator last;
+		print<Container>(c);
+		last = c.begin();
+		std::advance(last, 19);
+		c.erase(c.begin(), last);
+		print<Container>(c);
+		first = c.begin();
+		std::advance(first, 34);
+		last = c.begin();
+		std::advance(last, 51);
+		c.erase(first, last);
+		print<Container>(c);
+		first = c.begin();
+		std::advance(first, 97);
+		c.erase(first, c.end());
+		print<Container>(c);
 	}
 };
 
@@ -413,7 +476,9 @@ void test_modifiers_func()
 	RUN_IF(has_associative_insert, test_associative_insert_it, Container);
 	RUN_IF(has_erase, test_erase_pos, Container);
 	RUN_IF(has_erase, test_erase_it, Container);
-	// RUN_IF(has_associative_erase, , Container);
+	RUN_IF(has_associative_erase, test_associative_erase_pos, Container);
+	RUN_IF(has_associative_erase, test_associative_erase_key, Container);
+	RUN_IF(has_associative_erase, test_associative_erase_it, Container);
 	RUN_IF(has_push_back, test_push_back, Container);
 	RUN_IF(has_pop_back, test_pop_back, Container);
 	RUN_IF(has_swap, test_swap, Container);

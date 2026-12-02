@@ -22,6 +22,7 @@ namespace ft
 			try
 			{
 				init_sentinel();
+
 			}
 			catch(...)
 			{
@@ -44,6 +45,7 @@ namespace ft
 			{
 				init_sentinel();
 				_root = clone_subtree(x._root, 0, x._sentinel);
+				update_sentinel();
 			}
 			catch(...)
 			{
@@ -71,7 +73,13 @@ namespace ft
 			if (this != &x)
 			{
 				clear();
-				_root = clone_subtree(x._root, 0, x._sentinel);
+				_root = clone_subtree(x._root, 0, x._sentinel);	
+				_size = x._size;
+				_alloc = x._alloc;
+				_node_alloc = x._node_alloc;
+				_comp = x._comp;
+				_key_of = x._key_of;
+				update_sentinel();
 			}
 			return *this;
 		}
@@ -281,7 +289,7 @@ namespace ft
 				parent->right = node;
 			++_size;
 			fix_insert(node);
-			update_sentinel(node);
+			update_sentinel();
 			return pair<iterator, bool>(iterator(node, _sentinel), true);
 		}
 
@@ -385,7 +393,7 @@ namespace ft
 				parent->right = node;
 			++_size;
 			fix_insert(node);
-			update_sentinel(node);
+			update_sentinel();
 			return iterator(node, _sentinel);
 		}
 
@@ -845,7 +853,7 @@ namespace ft
 						// Case 3: Right child of sibling is red
 						w->color = x->parent->color;
 						x->parent->color = BLACK;
-						w->right->color = BLACK;
+						w->left->color = BLACK;
 						rotate_right(x->parent);
 						x = _root;
 					}
@@ -880,6 +888,7 @@ namespace ft
 			if (src == nill)
 				return _sentinel;
 			node_pointer node = new_node(src->value);
+			node->color = src->color;
 			detail::MemoryGuard<node_type, node_allocator> node_guard(_node_alloc);
 			node_guard.push(node, sizeof(node_type));
 			detail::ConstructGuard<T, Allocator, iterator> construct_guard(_alloc, iterator(node, _sentinel));
@@ -887,10 +896,10 @@ namespace ft
 			node->parent = parent;
 
 			detail::MemoryGuard<node_type, node_allocator> left_guard(_node_alloc);
-			node->left = clone_subtree(src->left, src, nill);
+			node->left = clone_subtree(src->left, node, nill);
 			left_guard.push(node->left, sizeof(node_type));
 
-			node->right = clone_subtree(src->right, src, nill);
+			node->right = clone_subtree(src->right, node, nill);
 
 			left_guard.release();
 			construct_guard.release();
@@ -903,9 +912,10 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::destroy_all()
 		{
 			// Complexity: O(size())
-			clear();
+			clear_sub_tree(_root);
 			if (_sentinel)
 			{
+				_node_alloc.destroy(_sentinel);
 				_node_alloc.deallocate(_sentinel, 1);
 				_sentinel = 0;
 				_root = 0;
@@ -919,8 +929,8 @@ namespace ft
 			// Complexity: O(subtree.size())
 			if (!subtree || subtree == _sentinel)
 				return ;
-			clear_sub_tree(subtree->left);
 			clear_sub_tree(subtree->right);
+			clear_sub_tree(subtree->left);
 			_alloc.destroy(&subtree->value);
 			_node_alloc.deallocate(subtree, 1);
 			--_size;
@@ -935,16 +945,12 @@ namespace ft
 			{
 				_sentinel->left = new_node;
 				_sentinel->right = new_node;
+				return;
 			}
-			else if (_comp(_key_of(new_node->value), _key_of(_sentinel->left->value)))
+			if (_comp(_key_of(new_node->value), _key_of(_sentinel->left->value)))
 				_sentinel->left = new_node;
-			else if (_comp(_key_of(_sentinel->right->value), _key_of(new_node->value)))
+			if (_comp(_key_of(_sentinel->right->value), _key_of(new_node->value)))
 				_sentinel->right = new_node;
-			else if (_size == 0)
-			{
-				_sentinel->left = _sentinel;
-				_sentinel->right = _sentinel;
-			}
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -985,12 +991,16 @@ namespace ft
 		{
 			// Complexity: O(1)
 			node_pointer tmp = _node_alloc.allocate(1);
+			detail::MemoryGuard<rbtree_node<T>, node_allocator> guard(_node_alloc);
+			guard.push(tmp, sizeof(rbtree_node<T>));
+			_node_alloc.construct(tmp, node_type(BLACK, value_type()));
 			tmp->left = tmp;
 			tmp->right = tmp;
 			tmp->parent = 0;
 			tmp->color = BLACK;
 			_sentinel = tmp;
 			_root = _sentinel;
+			guard.release();
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -1024,13 +1034,13 @@ namespace ft
 				size_t	black_node_count = 1;
 				while (true)
 				{
-					if (node->color == BLACK)
-						++black_node_count;
-					if (node == _root)
+					if (node->parent == 0 || node == _root)
 					{
 						black_counts.push_back(black_node_count);
 						break;
 					}
+					if (node->color == BLACK)
+						++black_node_count;
 					if (node->color == RED && node->parent->color == RED)
 						return false;
 					node = node->parent;

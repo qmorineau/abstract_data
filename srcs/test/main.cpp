@@ -2,12 +2,35 @@
 
 void test()
 {
-	ns::map<int, int> m;
-	for (int i = 0; i < 3; ++i)
+	ns::vector<ns::pair<std::string, std::string> > v;
+	v.push_back(ns::make_pair("ellnm", ""));
+	v.push_back(ns::make_pair("", ""));
+	v.push_back(ns::make_pair("amigo de la tornada", ""));
+	v.push_back(ns::make_pair("amigo de la tornada", ""));
+	v.push_back(ns::make_pair("hopkm", ""));
+	v.push_back(ns::make_pair("oqhnw", ""));
+	v.push_back(ns::make_pair("kuewh", ""));
+	v.push_back(ns::make_pair("qmgbb", ""));
+	v.push_back(ns::make_pair("qcljj", ""));
+	v.push_back(ns::make_pair("vswmd", ""));
+	v.push_back(ns::make_pair("qtbxi", ""));
+	v.push_back(ns::make_pair("mvtrr", ""));
+	v.push_back(ns::make_pair("ljptn", ""));
+	v.push_back(ns::make_pair("nfwzq", ""));
+	v.push_back(ns::make_pair("jmafa", ""));
+	v.push_back(ns::make_pair("rrwso", ""));
+
+	// ns::map<std::string, std::string> m(v.begin(), v.end());
+
+	// print<ns::map<std::string, std::string> >(m);
+
+	ns::map<std::string, std::string> m;
+
+	for (ns::vector<ns::pair<std::string, std::string> >::iterator it = v.begin();
+	     it != v.end(); ++it)
 	{
-		typedef typename ns::map<int, int>::iterator iterator;
-		ns::pair<iterator, bool> p = m.insert(ns::make_pair<int, int>(1, 2));
-		std::cout << (*p.first).first << "---" << (*p.first).second << "|" << p.second << std::endl;
+	    m.insert(*it);
+	    std::cout << "size: " << m.size() << std::endl;
 	}
 }
 
@@ -31,11 +54,10 @@ int main()
 	// test_sequence_container<ns::vector>("vector");
 	// test_sequence_container<ns::deque>("deque");
 	// test_sequence_container<ns::list>("list");
-
 	test_map_associative_container<ns::map>("map");
-	test_map_associative_container<ns::multimap>("multimap");
-	test_set_associative_container<ns::set>("set");
-	test_set_associative_container<ns::multiset>("multiset");
+	// test_map_associative_container<ns::multimap>("multimap");
+	// test_set_associative_container<ns::set>("set");
+	// test_set_associative_container<ns::multiset>("multiset");
 
 	// test_container_adaptor<ns::stack>("stack", STACK);
 	// test_container_adaptor<ns::queue>("queue", QUEUE);
