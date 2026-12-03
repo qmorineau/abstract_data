@@ -363,6 +363,55 @@ struct bench_data
 };
 
 template <class C>
+struct bench_top
+{
+	static void run(const std::string& name)
+    {
+		typedef typename C::reference reference;
+		typedef typename C::const_reference const_reference;
+		size_t size = 1000;
+		std::string elems[2] = {"10000", "1"};
+		for (size_t i = 1; i <= 10000; i += 9999)
+		{
+        	C c = fill_n<C>(i);
+			do_not_optimize(&c);
+			{
+				TimerAccum t("T& " + name + "::top() | " + elems[i == 1] + " elem");
+				do
+				{
+					{
+						Accum acc(*t);
+						for (size_t i = 0; i < size; ++i)
+						{
+							reference data = c.top();
+							do_not_optimize(data);
+							clobber();
+						}
+					}
+					t.addIterations(size);
+				} while (!t.isEnoughTime());
+			}
+			{
+				TimerAccum t("const T& " + name + "::top() const | " + elems[i == 1] +" elem");
+				do
+				{
+					{
+						Accum acc(*t);
+						for (size_t i = 0; i < size; ++i)
+						{
+							const_reference data = c.top();
+							do_not_optimize(data);
+							clobber();
+						}
+					}
+					t.addIterations(size);
+				} while (!t.isEnoughTime());
+			}
+		}
+	}
+};
+
+template <class C>
 void bench_element_access(const std::string& name)
 {
     RUN_BENCH_IF(has_at, bench_at, C, name);
@@ -372,6 +421,7 @@ void bench_element_access(const std::string& name)
     RUN_BENCH_IF(has_front, bench_front, C, name);
     RUN_BENCH_IF(has_back, bench_back, C, name);
     RUN_BENCH_IF(has_data, bench_data, C, name);
+    RUN_BENCH_IF(has_top, bench_top, C, name);
 }
 
 #endif

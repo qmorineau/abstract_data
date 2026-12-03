@@ -341,7 +341,7 @@ struct bench_insert_it
 };
 
 template <class C>
-struct bench_map_insert_value
+struct bench_associative_insert_value
 {
 	static void run(const std::string& name)
     {
@@ -351,7 +351,7 @@ struct bench_map_insert_value
 };
 
 template <class C>
-struct bench_map_insert_pos_value
+struct bench_pair_associative_insert_value
 {
 	static void run(const std::string& name)
     {
@@ -361,7 +361,17 @@ struct bench_map_insert_pos_value
 };
 
 template <class C>
-struct bench_map_insert_it
+struct bench_associative_insert_pos
+{
+	static void run(const std::string& name)
+    {
+        (void) name;
+		// todo
+	}
+};
+
+template <class C>
+struct bench_associative_insert_it
 {
 	static void run(const std::string& name)
     {
@@ -427,7 +437,7 @@ struct bench_erase_it
 };
 
 template <class C>
-struct bench_map_erase
+struct bench_associative_erase_pos
 {
 	static void run(const std::string& name)
     {
@@ -436,6 +446,25 @@ struct bench_map_erase
 	}
 };
 
+template <class C>
+struct bench_associative_erase_key
+{
+	static void run(const std::string& name)
+    {
+        (void) name;
+		// todo
+	}
+};
+
+template <class C>
+struct bench_associative_erase_it
+{
+	static void run(const std::string& name)
+    {
+        (void) name;
+		// todo
+	}
+};
 
 template <class C>
 struct bench_swap
@@ -500,12 +529,17 @@ void bench_modifier(const std::string& name)
     RUN_BENCH_IF(has_insert, bench_insert_value, C, name);
     RUN_BENCH_IF(has_insert, bench_insert_n_value, C, name);
     RUN_BENCH_IF(has_insert, bench_insert_it, C, name);
-	RUN_BENCH_IF(has_map_insert, bench_map_insert_value, C, name);
-	RUN_BENCH_IF(has_map_insert, bench_map_insert_pos_value, C, name);
-	RUN_BENCH_IF(has_map_insert, bench_map_insert_it, C, name);
+	// RUN_BENCH_IF(has_pair_associative_insert, bench_pair_associative_insert_value, C, name);
+	RUN_BENCH_IF(has_pair_associative_insert, bench_associative_insert_pos, C, name);
+	RUN_BENCH_IF(has_pair_associative_insert, bench_associative_insert_it, C, name);
+	RUN_BENCH_IF(has_associative_insert, bench_associative_insert_value, C, name);
+	RUN_BENCH_IF(has_associative_insert, bench_associative_insert_pos, C, name);
+	RUN_BENCH_IF(has_associative_insert, bench_associative_insert_it, C, name);
     RUN_BENCH_IF(has_erase, bench_erase_pos, C, name);
     RUN_BENCH_IF(has_erase, bench_erase_it, C, name);
-	RUN_BENCH_IF(has_map_erase, bench_map_erase, C, name);
+	// RUN_IF(has_associative_erase, bench_associative_erase_pos, Container);
+	// RUN_IF(has_associative_erase, bench_associative_erase_key, Container);
+	// RUN_IF(has_associative_erase, bench_associative_erase_it, Container);
     RUN_BENCH_IF(has_swap, bench_swap, C, name);
     RUN_BENCH_IF(has_clear, bench_clear, C, name);
 }

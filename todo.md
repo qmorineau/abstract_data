@@ -1,10 +1,7 @@
 # TODO
 
-## Container
-- map
-- multimap
-- set
-- multiset
+## Fix
+- rbtree default constructor: not allocate sentinel: base node w/ no value and node_value inherit from it with a value
 
 ## Tests
 ### deque
@@ -30,3 +27,5 @@
 ## Critical Optimization
 - deque::operator=
 - deque::erase(it first, it last)
+- list default constructor
+- all rbtree default constructor

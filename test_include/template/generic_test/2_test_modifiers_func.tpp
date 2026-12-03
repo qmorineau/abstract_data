@@ -464,7 +464,10 @@ void test_modifiers_func()
 	std::cout << "=======================================" << std::endl 
 	<< "===== Modifiers Func" << std::endl
 	<< "=======================================" << std::endl;
-	RUN_IF(has_clear, test_clear, Container);
+	// RUN_IF(has_push_front, test_push_back, Container);
+	// RUN_IF(has_pop_front, test_pop_back, Container);
+	RUN_IF(has_push_back, test_push_back, Container);
+	RUN_IF(has_pop_back, test_pop_back, Container);
 	RUN_IF(has_insert, test_insert_value, Container);
 	RUN_IF(has_insert, test_insert_n_value, Container);
 	RUN_IF(has_insert, test_insert_it, Container);
@@ -479,9 +482,8 @@ void test_modifiers_func()
 	RUN_IF(has_associative_erase, test_associative_erase_pos, Container);
 	RUN_IF(has_associative_erase, test_associative_erase_key, Container);
 	RUN_IF(has_associative_erase, test_associative_erase_it, Container);
-	RUN_IF(has_push_back, test_push_back, Container);
-	RUN_IF(has_pop_back, test_pop_back, Container);
 	RUN_IF(has_swap, test_swap, Container);
+	RUN_IF(has_clear, test_clear, Container);
 }
 
 #endif
