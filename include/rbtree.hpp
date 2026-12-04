@@ -27,8 +27,10 @@ namespace ft
 				typedef size_t				size_type;
 				typedef ptrdiff_t			difference_type;
 				typedef Allocator			allocator_type;
-				typedef rbtree_node<T>		node_type;
-				typedef rbtree_node<T>*		node_pointer;
+				typedef rbtree_node_base<T>		node_base;
+				typedef rbtree_node_base<T>*	node_base_pointer;
+				typedef rbtree_node_value<T>	node_type;
+				typedef rbtree_node_value<T>*	node_pointer;
 
 				typedef typename Allocator::reference			reference;
 				typedef typename Allocator::const_reference		const_reference;
@@ -84,7 +86,7 @@ namespace ft
 				pair<iterator, iterator>				equal_range(const Key& x);
 				pair<const_iterator, const_iterator>	equal_range(const Key& x) const;
 			private:
-				typedef typename Allocator::template rebind<rbtree_node<T> >::other	node_allocator;
+				typedef typename Allocator::template rebind<rbtree_node_value<T> >::other	node_allocator;
 
 				Allocator			_alloc;
 				node_allocator		_node_alloc;
@@ -92,7 +94,7 @@ namespace ft
 				KeyOfValue			_key_of;
 
 				node_pointer 		_root;
-				node_pointer 		_sentinel;
+				rbtree_node_base 	_sentinel;
 				size_type			_size;
 
 				void rotate_left(node_pointer x);
@@ -101,7 +103,7 @@ namespace ft
 				void transplant(node_pointer u, node_pointer v);
 				void delete_data(node_pointer& z);
 				void fix_delete(node_pointer x);
-				node_pointer search(node_pointer node, const Key& key) const;
+				node_base_pointer search(node_base_pointer node, const Key& key) const;
 				// utils
 				void			destroy_all();
 				node_pointer	clone_subtree(node_pointer src, node_pointer parent, node_pointer nill);
@@ -109,7 +111,7 @@ namespace ft
 				void			update_sentinel(node_pointer new_node);
 				void			update_sentinel();
 				node_pointer	new_node(const T& value);
-				void			init_sentinel();
+				// void			init_sentinel();
 				bool			is_valid_tree() const;
 			public:
 				// void print() const

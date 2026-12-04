@@ -12,20 +12,32 @@ namespace ft
 		};
 
 		template <typename T>
-		struct rbtree_node
-		{
-			node_color		color;
-			T				value;
-			rbtree_node*	left;
-			rbtree_node*	right;
-			rbtree_node*	parent;
+		struct rbtree_node_value;
 
-			rbtree_node(node_color c = RED, T v = 0) :
+		template <typename T>
+		struct rbtree_node_base
+		{
+			node_color				color;
+			rbtree_node_value<T>*	left;
+			rbtree_node_value<T>*	right;
+			rbtree_node_value<T>*	parent;
+
+			rbtree_node_base(node_color c = RED) :
 				color(c),
-				value(v),
 				left(0),
 				right(0),
 				parent(0)
+			{}
+		};
+
+		template <typename T>
+		struct rbtree_node_value : public rbtree_node_base<T>
+		{
+			T	value;
+
+			rbtree_node(node_color c = RED, T v = 0) :
+				rbtree_node_base<T>(c),
+				value(v)
 			{}
 		};
 	}

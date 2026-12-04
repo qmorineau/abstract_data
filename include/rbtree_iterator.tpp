@@ -17,7 +17,7 @@ namespace ft
 		{}
 
 		template <class T, class Pointer, class Reference>
-		rbtree_iterator<T, Pointer, Reference>::rbtree_iterator(rbtree_node<T>* n, rbtree_node<T>* sentinelle)
+		rbtree_iterator<T, Pointer, Reference>::rbtree_iterator(rbtree_node_base<T>* n, rbtree_node_base<T>* sentinelle)
 			: _current(n), _null(sentinelle)
 		{}
 
@@ -45,7 +45,7 @@ namespace ft
 
 		// ====== base() ======
 		template <class T, class Pointer, class Reference>
-		rbtree_node<T>*
+		rbtree_node_base<T>*
 		rbtree_iterator<T, Pointer, Reference>::base(void) const
 		{
 			return _current;
@@ -57,14 +57,14 @@ namespace ft
 		typename rbtree_iterator<T, Pointer, Reference>::reference
 		rbtree_iterator<T, Pointer, Reference>::operator*(void) const
 		{
-			return _current->value;
+			return node_value(_current).value;
 		}
 
 		template <class T, class Pointer, class Reference>
 		typename rbtree_iterator<T, Pointer, Reference>::pointer
 		rbtree_iterator<T, Pointer, Reference>::operator->(void) const
 		{
-			return &_current->value;
+			return &node_value(_current).value;
 		}
 
 		// ====== Bidirectional Iterator ======

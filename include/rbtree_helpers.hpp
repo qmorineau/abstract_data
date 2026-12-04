@@ -8,7 +8,7 @@ namespace ft
 	namespace detail
 	{
 		template <typename T>
-		static rbtree_node<T>* minimum(rbtree_node<T>* n, rbtree_node<T>* nil)
+		static rbtree_node_base<T>* minimum(rbtree_node_base<T>* n, rbtree_node_base<T>* nil)
 		{
 			while (n->left != nil)
 				n = n->left;
@@ -16,7 +16,7 @@ namespace ft
 		}
 
 		template <typename T>
-		static rbtree_node<T>* maximum(rbtree_node<T>* n, rbtree_node<T>* nil)
+		static rbtree_node_base<T>* maximum(rbtree_node_base<T>* n, rbtree_node_base<T>* nil)
 		{
 			while (n->right != nil)
 				n = n->right;
@@ -24,7 +24,7 @@ namespace ft
 		}
 
 		template <typename T>
-		static rbtree_node<T>* prev(rbtree_node<T>* n, rbtree_node<T>* nil)
+		static rbtree_node_base<T>* prev(rbtree_node_base<T>* n, rbtree_node_base<T>* nil)
 		{
 			if (n == nil)
 				n = n->right;	
@@ -50,7 +50,7 @@ namespace ft
 		}
 
 		template <typename T>
-		static rbtree_node<T>* next(rbtree_node<T>* n, rbtree_node<T>* nil)
+		static rbtree_node_base<T>* next(rbtree_node_base<T>* n, rbtree_node_base<T>* nil)
 		{
 			if (n->right != nil)
 			{
@@ -71,6 +71,12 @@ namespace ft
 					n = nil;
 			}
 			return n;
+		}
+
+		template <typename T>
+		static rbtree_node_value<T>*	node_value(rbtree_node_base<T>* base)
+		{
+			return static_cast<rbtree_node_value<T>*>(base);
 		}
 	}
 }

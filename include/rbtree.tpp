@@ -19,16 +19,15 @@ namespace ft
 				_size(0)
 		{
 			// Complexity: O(1)
-			try
-			{
-				init_sentinel();
-
-			}
-			catch(...)
-			{
-				destroy_all();
-				throw;
-			}
+			// try
+			// {
+			// 	init_sentinel();
+			// }
+			// catch(...)
+			// {
+			// 	destroy_all();
+			// 	throw;
+			// }
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -43,7 +42,7 @@ namespace ft
 			// Complexity: O(x.size())
 			try
 			{
-				init_sentinel();
+				// init_sentinel();
 				_root = clone_subtree(x._root, 0, x._sentinel);
 				update_sentinel();
 			}
@@ -197,10 +196,10 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::at(const Key& key)
 		{
 			// Complexity: O(log(size()))
-			node_pointer node = search(_root, key);
+			node_base_pointer node = search(_root, key);
 			if (node == _sentinel)
 				throw ft::out_of_range("rbtree::at");
-			return node->value;
+			return node_value(node)->value;
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -208,10 +207,10 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::at(const Key& key) const
 		{
 			// Complexity: O(log(size()))
-			node_pointer node = search(_root, key);
+			node_base_pointer node = search(_root, key);
 			if (node == _sentinel)
 				throw ft::out_of_range("rbtree::at");
-			return node->value;
+			return node_value(node)->value;
 		}
 
 		// =====================
@@ -306,21 +305,24 @@ namespace ft
 				return insert_unique(value).first;
 
 			const Key& key = _key_of(value);
-			node_pointer	hint = pos.base();
-			node_pointer	before = prev(hint, _sentinel);
-			node_pointer	parent;
-			bool			go_left;
+			node_base_pointer hint = node_value(pos.base());
+			node_base_pointer before = prev(hint, _sentinel);
+			node_pointer parent;
+			bool go_left;
+			node_pointer before_ptr;
+			node_pointer hint_ptr = node_value(hint);;
 
 			if (before == _sentinel)
 			{
-				if (!_comp(key, _key_of(hint->value)))
+				if (!_comp(key, _key_of(hint_ptr->value)))
 					return insert_unique(value).first;
-				parent = hint;
+				parent = hint_ptr;
 				go_left = true;
 			}
 			else
 			{
-				if (!_comp(_key_of(before->value), key) || (hint != _sentinel && !_comp(key, _key_of(hint->value))))
+				before_ptr = node_value(before);
+				if (!_comp(_key_of(before_ptr->value), key) || (hint != _sentinel && !_comp(key, _key_of(hint_ptr->value))))
 					return insert_unique(value).first;
 				if (before->right == _sentinel)
 				{
@@ -402,8 +404,9 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::erase(iterator position)
 		{
 			// Complexity: amortized O(1)
-			node_pointer ptr = position.base();
-			delete_data(ptr);
+			node_base_pointer ptr = position.base();
+			node_pointer p = node_value(ptr);
+			delete_data(p);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -414,10 +417,11 @@ namespace ft
 			size_type removed_nodes = 0;
 			while (true)
 			{
-				node_pointer to_delete = search(_root, x);
+				node_base_pointer to_delete = search(_root, x);
 				if (to_delete == _sentinel)
 					return removed_nodes;
-				delete_data(to_delete);
+				node_pointer p = node_value(to_delete);
+				delete_data(p);
 				++removed_nodes;
 			}
 			return removed_nodes;
@@ -430,9 +434,10 @@ namespace ft
 			// Complexity: O(log(size()) + distance(first, last))
 			while (first != last)
 			{
-				node_pointer ptr = first.base();
+				node_base_pointer ptr = first.base();
 				++first;
-				delete_data(ptr);
+				node_pointer p = node_value(ptr);
+				delete_data(p);
 			}
 		}
 
@@ -729,7 +734,7 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::transplant(node_pointer u, node_pointer v)
 		{
 			if (!u->parent)
-				_root = v;
+				_root = node_value(v);
 			else if (u == u->parent->left)
 				u->parent->left = v;
 			else
@@ -864,13 +869,16 @@ namespace ft
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
-		typename rbtree<Key,T,KeyOfValue,Compare,Allocator>::node_pointer
-		rbtree<Key,T,KeyOfValue,Compare,Allocator>::search(node_pointer node, const Key& key) const
+		typename rbtree<Key,T,KeyOfValue,Compare,Allocator>::node_base_pointer
+		rbtree<Key,T,KeyOfValue,Compare,Allocator>::search(node_base_pointer node, const Key& key) const
 		{
 			// Complexity: O(log(N))
-			if (node == _sentinel || (!_comp(_key_of(node->value), key) && !_comp(key, _key_of(node->value))))
+			if (node == _sentinel)
 				return node;
-			if (_comp(key, _key_of(node->value)))
+			node_pointer n = node_value(node);
+			if (!_comp(_key_of(n->value), key) && !_comp(key, _key_of(n->value)))
+				return node;
+			if (_comp(key, _key_of(n->value)))
 				return search(node->left, key);
 			return search(node->right, key);
 		}
@@ -985,23 +993,23 @@ namespace ft
 			return tmp;
 		}
 
-		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
-		void
-		rbtree<Key,T,KeyOfValue,Compare,Allocator>::init_sentinel()
-		{
-			// Complexity: O(1)
-			node_pointer tmp = _node_alloc.allocate(1);
-			detail::MemoryGuard<rbtree_node<T>, node_allocator> guard(_node_alloc);
-			guard.push(tmp, sizeof(rbtree_node<T>));
-			_node_alloc.construct(tmp, node_type(BLACK, value_type()));
-			tmp->left = tmp;
-			tmp->right = tmp;
-			tmp->parent = 0;
-			tmp->color = BLACK;
-			_sentinel = tmp;
-			_root = _sentinel;
-			guard.release();
-		}
+		// template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
+		// void
+		// rbtree<Key,T,KeyOfValue,Compare,Allocator>::init_sentinel()
+		// {
+		// 	// Complexity: O(1)
+		// 	node_pointer tmp = _node_alloc.allocate(1);
+		// 	detail::MemoryGuard<rbtree_node<T>, node_allocator> guard(_node_alloc);
+		// 	guard.push(tmp, sizeof(rbtree_node<T>));
+		// 	_node_alloc.construct(tmp, node_type(BLACK, value_type()));
+		// 	tmp->left = tmp;
+		// 	tmp->right = tmp;
+		// 	tmp->parent = 0;
+		// 	tmp->color = BLACK;
+		// 	_sentinel = tmp;
+		// 	_root = _sentinel;
+		// 	guard.release();
+		// }
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
 		bool

@@ -23,7 +23,7 @@ namespace ft
 
 				// construct / destruct / copy
 				rbtree_iterator(void);
-				rbtree_iterator(rbtree_node<T>* p, rbtree_node<T>* sentinelle);
+				rbtree_iterator(rbtree_node_base<T>* p, rbtree_node_base<T>* sentinelle);
 				template <class T2, class Pointer2, class Reference2>
 				rbtree_iterator(const rbtree_iterator<T2, Pointer2, Reference2>& other);
 				~rbtree_iterator();
@@ -42,13 +42,13 @@ namespace ft
 				rbtree_iterator operator--(int);
 
 				// getter
-				rbtree_node<T>* base(void) const;
+				rbtree_node_base<T>* base(void) const;
 			private:
 				template <class T2, class Pointer2, class Reference2>
 				friend class rbtree_iterator;
 
-				rbtree_node<T>* _current;
-				rbtree_node<T>* _null;
+				rbtree_node_base<T>* _current;
+				rbtree_node_base<T>* _null;
 		};
 
 		// non-members
