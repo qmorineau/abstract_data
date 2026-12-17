@@ -98,7 +98,7 @@ namespace ft
 
 			allocator_type	_allocator;
 			node_allocator	_node_alloc;
-			node_pointer		_sentinel;
+			node_pointer	_sentinel;
 			size_type		_size;
 
 			void init_sentinel();

@@ -13,18 +13,18 @@ namespace ft
 
 		template <class T, class Pointer, class Reference>
 		rbtree_iterator<T, Pointer, Reference>::rbtree_iterator(void)
-			: _current(0), _null(0)
+			: _current(0), _header(0)
 		{}
 
 		template <class T, class Pointer, class Reference>
-		rbtree_iterator<T, Pointer, Reference>::rbtree_iterator(rbtree_node<T>* n, rbtree_node<T>* sentinelle)
-			: _current(n), _null(sentinelle)
+		rbtree_iterator<T, Pointer, Reference>::rbtree_iterator(rbtree_node_value<T>* n, const rbtree_node_base<T>* header)
+			: _current(n), _header(header)
 		{}
 
 		template <class T, class Pointer, class Reference>
 		template <class T2, class Pointer2, class Reference2>
 		rbtree_iterator<T, Pointer, Reference>::rbtree_iterator(const rbtree_iterator<T2, Pointer2, Reference2>& other)
-			: _current(other._current), _null(other._null)
+			: _current(other._current), _header(other._header)
 		{}
 
 		template <class T, class Pointer, class Reference>
@@ -38,14 +38,14 @@ namespace ft
 			if (this != &other)
 			{
 				_current = other._current;
-				_null = other._null;
+				_header = other._header;
 			}
 			return *this;
 		}
 
 		// ====== base() ======
 		template <class T, class Pointer, class Reference>
-		rbtree_node<T>*
+		rbtree_node_value<T>*
 		rbtree_iterator<T, Pointer, Reference>::base(void) const
 		{
 			return _current;
@@ -73,7 +73,7 @@ namespace ft
 		rbtree_iterator<T, Pointer, Reference>&
 		rbtree_iterator<T, Pointer, Reference>::operator++(void)
 		{
-			_current = next(_current, _null);
+			_current = next(_current);
 			return *this;
 		}
 
@@ -81,7 +81,7 @@ namespace ft
 		rbtree_iterator<T, Pointer, Reference>
 		rbtree_iterator<T, Pointer, Reference>::operator++(int)
 		{
-			rbtree_iterator tmp(_current, _null);
+			rbtree_iterator tmp(_current, _header);
 			++(*this);
 			return tmp;
 		}
@@ -90,7 +90,7 @@ namespace ft
 		rbtree_iterator<T, Pointer, Reference>&
 		rbtree_iterator<T, Pointer, Reference>::operator--(void)
 		{
-			_current = prev(_current, _null);
+			_current = prev(_current, _header);
 			return *this;
 		}
 
@@ -98,7 +98,7 @@ namespace ft
 		rbtree_iterator<T, Pointer, Reference>
 		rbtree_iterator<T, Pointer, Reference>::operator--(int)
 		{
-			rbtree_iterator tmp(_current, _null);
+			rbtree_iterator tmp(_current, _header);
 			--(*this);
 			return tmp;
 		}

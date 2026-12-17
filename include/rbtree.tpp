@@ -15,20 +15,9 @@ namespace ft
 				_node_alloc(alloc),
 				_comp(comp),
 				_root(0),
-				_sentinel(0),
 				_size(0)
 		{
 			// Complexity: O(1)
-			try
-			{
-				init_sentinel();
-
-			}
-			catch(...)
-			{
-				destroy_all();
-				throw;
-			}
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -37,15 +26,13 @@ namespace ft
 				_node_alloc(x._node_alloc),
 				_comp(x._comp),
 				_root(0),
-				_sentinel(0),
 				_size(x._size)
 		{
 			// Complexity: O(x.size())
 			try
 			{
-				init_sentinel();
-				_root = clone_subtree(x._root, 0, x._sentinel);
-				update_sentinel();
+				_root = clone_subtree(x._root, 0);
+				update_header();
 			}
 			catch(...)
 			{
@@ -73,13 +60,13 @@ namespace ft
 			if (this != &x)
 			{
 				clear();
-				_root = clone_subtree(x._root, 0, x._sentinel);	
+				_root = clone_subtree(x._root, 0);	
 				_size = x._size;
 				_alloc = x._alloc;
 				_node_alloc = x._node_alloc;
 				_comp = x._comp;
 				_key_of = x._key_of;
-				update_sentinel();
+				update_header();
 			}
 			return *this;
 		}
@@ -101,7 +88,7 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::begin()
 		{
 			// Complexity: O(1)
-			return iterator(_sentinel->left, _sentinel);
+			return iterator(_header.left, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -109,7 +96,7 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::begin() const
 		{
 			// Complexity: O(1)
-			return const_iterator(_sentinel->left, _sentinel);
+			return const_iterator(_header.left, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -117,7 +104,7 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::end()
 		{
 			// Complexity: O(1)
-			return iterator(_sentinel, _sentinel);
+			return iterator(0, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -125,7 +112,7 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::end() const
 		{
 			// Complexity: O(1)
-			return const_iterator(_sentinel, _sentinel);
+			return const_iterator(0, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -198,7 +185,7 @@ namespace ft
 		{
 			// Complexity: O(log(size()))
 			node_pointer node = search(_root, key);
-			if (node == _sentinel)
+			if (!node)
 				throw ft::out_of_range("rbtree::at");
 			return node->value;
 		}
@@ -209,7 +196,7 @@ namespace ft
 		{
 			// Complexity: O(log(size()))
 			node_pointer node = search(_root, key);
-			if (node == _sentinel)
+			if (!node)
 				throw ft::out_of_range("rbtree::at");
 			return node->value;
 		}
@@ -229,7 +216,7 @@ namespace ft
 			bool go_left = false;
 
 			// searching insert position
-			while (curr != _sentinel)
+			while (curr)
 			{
 				parent = curr;
 				if (_comp(key, _key_of(curr->value)))
@@ -243,7 +230,7 @@ namespace ft
 					curr = curr->right;
 				}
 				else
-					return ft::make_pair(iterator(curr, _sentinel), false);
+					return ft::make_pair(iterator(curr, &_header), false);
 			}
 			// insertion
 			node_pointer node = new_node(value);
@@ -256,8 +243,8 @@ namespace ft
 				parent->right = node;
 			++_size;
 			fix_insert(node);
-			update_sentinel(node);
-			return ft::make_pair(iterator(node, _sentinel), true);
+			update_header(node);
+			return ft::make_pair(iterator(node, &_header), true);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -271,7 +258,7 @@ namespace ft
 			node_pointer parent = 0;
 
 			// searching insert position
-			while (curr != _sentinel)
+			while (curr)
 			{
 				parent = curr;
 				if (_comp(key, _key_of(curr->value)))
@@ -289,8 +276,8 @@ namespace ft
 				parent->right = node;
 			++_size;
 			fix_insert(node);
-			update_sentinel();
-			return pair<iterator, bool>(iterator(node, _sentinel), true);
+			update_header();
+			return pair<iterator, bool>(iterator(node, &_header), true);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -302,16 +289,16 @@ namespace ft
 				insertion in position:	amortized O(1)
 				else:					O(log(size()))
 			*/
-			if (_root == _sentinel)
+			if (!_root)
 				return insert_unique(value).first;
 
 			const Key& key = _key_of(value);
-			node_pointer	hint = pos.base();
-			node_pointer	before = prev(hint, _sentinel);
-			node_pointer	parent;
-			bool			go_left;
+			node_pointer hint = pos.base();
+			node_pointer before = prev(hint, &_header);
+			node_pointer parent = 0;
+			bool go_left;
 
-			if (before == _sentinel)
+			if (!before)
 			{
 				if (!_comp(key, _key_of(hint->value)))
 					return insert_unique(value).first;
@@ -320,9 +307,9 @@ namespace ft
 			}
 			else
 			{
-				if (!_comp(_key_of(before->value), key) || (hint != _sentinel && !_comp(key, _key_of(hint->value))))
+				if (!_comp(_key_of(before->value), key) || (hint && !_comp(key, _key_of(hint->value))))
 					return insert_unique(value).first;
-				if (before->right == _sentinel)
+				if (!before->right)
 				{
 					parent = before;
 					go_left = false;
@@ -341,8 +328,8 @@ namespace ft
 				parent->right = node;
 			++_size;
 			fix_insert(node);
-			update_sentinel(node);
-			return iterator(node, _sentinel);
+			update_header(node);
+			return iterator(node, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -354,16 +341,16 @@ namespace ft
 				insertion in position:	amortized O(1)
 				else:					O(log(size()))
 			*/
-			if (_root == _sentinel)
+			if (!_root)
 				return insert_unique(value).first;
 
 			const Key& key = _key_of(value);
 			node_pointer	hint = pos.base();
-			node_pointer	before = prev(hint, _sentinel);
+			node_pointer	before = prev(hint, &_header);
 			node_pointer	parent;
 			bool			go_left;
 
-			if (before == _sentinel)
+			if (!before)
 			{
 				if (!_comp(key, _key_of(hint->value)))
 					return insert_multi(value).first;
@@ -372,9 +359,9 @@ namespace ft
 			}
 			else
 			{
-				if (!_comp(_key_of(before->value), key) || (hint != _sentinel && !_comp(key, _key_of(hint->value))))
+				if (!_comp(_key_of(before->value), key) || (hint && !_comp(key, _key_of(hint->value))))
 					return insert_multi(value).first;
-				if (before->right == _sentinel)
+				if (!before->right)
 				{
 					parent = before;
 					go_left = false;
@@ -393,8 +380,8 @@ namespace ft
 				parent->right = node;
 			++_size;
 			fix_insert(node);
-			update_sentinel();
-			return iterator(node, _sentinel);
+			update_header();
+			return iterator(node, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -415,7 +402,7 @@ namespace ft
 			while (true)
 			{
 				node_pointer to_delete = search(_root, x);
-				if (to_delete == _sentinel)
+				if (!to_delete)
 					return removed_nodes;
 				delete_data(to_delete);
 				++removed_nodes;
@@ -440,7 +427,7 @@ namespace ft
 		void
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::swap(rbtree& other)
 		{
-			// Complexity: O(size());
+			// Complexity: O(1);
 			if (this != &other)
 			{
 				ft::swap(_alloc, other._alloc);
@@ -449,7 +436,9 @@ namespace ft
 				ft::swap(_key_of, other._key_of);
 
 				ft::swap(_root, other._root);
-				ft::swap(_sentinel, other._sentinel);
+				ft::swap(_header.left, other._header.left);
+				ft::swap(_header.right, other._header.right);
+				ft::swap(_header.parent, other._header.parent);
 				ft::swap(_size, other._size);
 			}
 		}
@@ -460,9 +449,9 @@ namespace ft
 		{
 			// Complexity: O(size());
 			clear_sub_tree(_root);
-			_root = _sentinel;
-			_sentinel->left = _sentinel;
-			_sentinel->right = _sentinel;
+			_root = 0;
+			_header.left = _root;
+			_header.right = _root;
 		}
 
 		// =====================
@@ -486,7 +475,7 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::find(const Key& x)
 		{
 			// Complexity: O(log(size()))
-			return iterator(search(_root, x), _sentinel);
+			return iterator(search(_root, x), &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -494,7 +483,7 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::find(const Key& x) const
 		{
 			// Complexity: O(log(size()))
-			return const_iterator(search(_root, x), _sentinel);
+			return const_iterator(search(_root, x), &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -518,10 +507,10 @@ namespace ft
 		{
 			// Complexity: O(log(size()))
 			node_pointer curr = _root;
-			node_pointer res = _sentinel;
+			node_pointer res = 0;
 			while (true)
 			{
-				if (curr == _sentinel)
+				if (!curr)
 					break;
 				if (!_comp(_key_of(curr->value), x))
 				{
@@ -531,7 +520,7 @@ namespace ft
 				else
 					curr = curr->right;
 			}
-			return iterator(res, _sentinel);
+			return iterator(res, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -540,10 +529,10 @@ namespace ft
 		{
 			// Complexity: O(log(size()))
 			node_pointer curr = _root;
-			node_pointer res = _sentinel;
+			node_pointer res = 0;
 			while (true)
 			{
-				if (curr == _sentinel)
+				if (!curr)
 					break;
 				if (!_comp(_key_of(curr->value), x))
 				{
@@ -553,7 +542,7 @@ namespace ft
 				else
 					curr = curr->right;
 			}
-			return const_iterator(res, _sentinel);
+			return const_iterator(res, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -562,10 +551,10 @@ namespace ft
 		{
 			// Complexity: O(log(size()))
 			node_pointer curr = _root;
-			node_pointer res = _sentinel;
+			node_pointer res = 0;
 			while (true)
 			{
-				if (curr == _sentinel)
+				if (!curr)
 					break;
 				if (_comp(x, _key_of(curr->value)))
 				{
@@ -575,7 +564,7 @@ namespace ft
 				else
 					curr = curr->right;
 			}
-			return iterator(res, _sentinel);
+			return iterator(res, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -584,10 +573,10 @@ namespace ft
 		{
 			// Complexity: O(log(size()))
 			node_pointer curr = _root;
-			node_pointer res = _sentinel;
+			node_pointer res = 0;
 			while (true)
 			{
-				if (curr == _sentinel)
+				if (!curr)
 					break;
 				if (_comp(x, _key_of(curr->value)))
 				{
@@ -597,7 +586,7 @@ namespace ft
 				else
 					curr = curr->right;
 			}
-			return const_iterator(res, _sentinel);
+			return const_iterator(res, &_header);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -628,7 +617,7 @@ namespace ft
 		{
 			node_pointer y = x->right;
 			x->right = y->left;
-			if (y->left != _sentinel)
+			if (y->left)
 				y->left->parent = x;
 			y->parent = x->parent;
 			if (!x->parent)
@@ -647,7 +636,7 @@ namespace ft
 		{
 			node_pointer x = y->left;
 			y->left = x->right;
-			if (x->right != _sentinel)
+			if (x->right)
 				x->right->parent = y;
 			x->parent = y->parent;
 			if (!y->parent)
@@ -671,7 +660,7 @@ namespace ft
 				if (z->parent == z->parent->parent->left)
 				{
 					y = z->parent->parent->right; // uncle node
-					if (y->color == RED)
+					if (y && y->color == RED)
 					{
 						// Case 2: both parent and uncle are red
 						z->parent->color = BLACK;
@@ -697,7 +686,7 @@ namespace ft
 				{
 					// symmetric cases for when z's parent is the right child
 					y = z->parent->parent->left;
-					if (y->color == RED)
+					if (y && y->color == RED)
 					{
 						// Case 2: both parent and uncle are red
 						z->parent->color = BLACK;
@@ -734,35 +723,39 @@ namespace ft
 				u->parent->left = v;
 			else
 				u->parent->right = v;
-			v->parent = u->parent;
+			if (v)
+				v->parent = u->parent;
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
 		void
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::delete_data(node_pointer& z)
 		{
-			if (z == _sentinel)
+			if (!z)
 				return ;
 			node_pointer x = 0;
 			node_pointer y = z;
 			node_color y_base_color = y->color;
-			if (z->left == _sentinel)
+			if (!z->left)
 			{
 				x = z->right;
 				transplant(z, z->right);
 			}
-			else if (z->right == _sentinel)
+			else if (!z->right)
 			{
 				x = z->left;
 				transplant(z, z->left);
 			}
 			else
 			{
-				y = minimum(z->right, _sentinel);
+				y = minimum(z->right);
 				y_base_color = y->color;
 				x = y->right;
 				if (y->parent == z)
-					x->parent = y;
+				{
+					if (x)
+						x->parent = y;
+				}
 				else
 				{
 					transplant(y, y->right);
@@ -774,12 +767,12 @@ namespace ft
 				y->left->parent = y;
 				y->color = z->color;
 			}
-			if (y_base_color == BLACK)
+			if (y_base_color == BLACK && x)
 				fix_delete(x);
 			_alloc.destroy(&z->value);
 			_node_alloc.deallocate(z, 1);
 			--_size;
-			update_sentinel();
+			update_header();
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -792,7 +785,7 @@ namespace ft
 				if (x == x->parent->left)
 				{
 					w = x->parent->right; // sibling node
-					if (w->color == RED)
+					if (w && w->color == RED)
 					{
 						// Case 1: sibling is red
 						w->color = BLACK;
@@ -800,14 +793,16 @@ namespace ft
 						rotate_left(x->parent);
 						w = x->parent->right;
 					}
-					if (w->left->color == BLACK && w->right->color == BLACK)
+					if (!w)
+						break;
+					if ((!w->left || w->left->color == BLACK) && (!w->right || w->right->color == BLACK))
 					{
 						w->color = RED;
 						x = x->parent; // Move up the tree
 					}
 					else
 					{
-						if (w->right->color == BLACK)
+						if (!w->right || w->right->color == BLACK)
 						{
 							// Case 3: sibling is black, left child is red, right is black
 							w->left->color = BLACK;
@@ -827,7 +822,7 @@ namespace ft
 				{
 					// symmetric cases for when x is the right child
 					w = x->parent->left;
-					if (w->color == RED)
+					if (w && w->color == RED)
 					{
 						// Case 1: sibling is red
 						w->color = BLACK;
@@ -835,14 +830,17 @@ namespace ft
 						rotate_right(x->parent);
 						w = x->parent->left;
 					}
-					if (w->left->color == BLACK && w->right->color == BLACK)
+					if (!w)
+						break;
+					if ((!w->left || w->left->color == BLACK)
+						&& (!w->right || w->right->color == BLACK))
 					{
 						w->color = RED;
 						x = x->parent; // Move up the tree
 					}
 					else
 					{
-						if (w->left->color == BLACK)
+						if (!w->left || w->left->color == BLACK)
 						{
 							// Case 3: sibling is black, left child is black, right is red
 							w->right->color = BLACK;
@@ -860,7 +858,6 @@ namespace ft
 				}
 			}
 			x->color = BLACK;
-			_sentinel->color = BLACK;
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -868,7 +865,9 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::search(node_pointer node, const Key& key) const
 		{
 			// Complexity: O(log(N))
-			if (node == _sentinel || (!_comp(_key_of(node->value), key) && !_comp(key, _key_of(node->value))))
+			if (!node)
+				return node;
+			if (!_comp(_key_of(node->value), key) && !_comp(key, _key_of(node->value)))
 				return node;
 			if (_comp(key, _key_of(node->value)))
 				return search(node->left, key);
@@ -881,25 +880,25 @@ namespace ft
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
 		typename rbtree<Key,T,KeyOfValue,Compare,Allocator>::node_pointer
-		rbtree<Key,T,KeyOfValue,Compare,Allocator>::clone_subtree(node_pointer src, node_pointer parent, node_pointer nill)
+		rbtree<Key,T,KeyOfValue,Compare,Allocator>::clone_subtree(node_pointer src, node_pointer parent)
 		{
 			// N = number of element in src tree
 			// Complexity: O(N)
-			if (src == nill)
-				return _sentinel;
+			if (!src)
+				return 0;
 			node_pointer node = new_node(src->value);
 			node->color = src->color;
 			detail::MemoryGuard<node_type, node_allocator> node_guard(_node_alloc);
 			node_guard.push(node, sizeof(node_type));
-			detail::ConstructGuard<T, Allocator, iterator> construct_guard(_alloc, iterator(node, _sentinel));
+			detail::ConstructGuard<T, Allocator, iterator> construct_guard(_alloc, iterator(node, &_header));
 			construct_guard.push();
 			node->parent = parent;
 
 			detail::MemoryGuard<node_type, node_allocator> left_guard(_node_alloc);
-			node->left = clone_subtree(src->left, node, nill);
+			node->left = clone_subtree(src->left, node);
 			left_guard.push(node->left, sizeof(node_type));
 
-			node->right = clone_subtree(src->right, node, nill);
+			node->right = clone_subtree(src->right, node);
 
 			left_guard.release();
 			construct_guard.release();
@@ -913,13 +912,7 @@ namespace ft
 		{
 			// Complexity: O(size())
 			clear_sub_tree(_root);
-			if (_sentinel)
-			{
-				_node_alloc.destroy(_sentinel);
-				_node_alloc.deallocate(_sentinel, 1);
-				_sentinel = 0;
-				_root = 0;
-			}
+			_root = 0;
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -927,7 +920,7 @@ namespace ft
 		rbtree<Key,T,KeyOfValue,Compare,Allocator>::clear_sub_tree(node_pointer subtree)
 		{
 			// Complexity: O(subtree.size())
-			if (!subtree || subtree == _sentinel)
+			if (!subtree || !subtree)
 				return ;
 			clear_sub_tree(subtree->right);
 			clear_sub_tree(subtree->left);
@@ -938,34 +931,28 @@ namespace ft
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
 		void
-		rbtree<Key,T,KeyOfValue,Compare,Allocator>::update_sentinel(node_pointer new_node)
+		rbtree<Key,T,KeyOfValue,Compare,Allocator>::update_header(node_pointer new_node)
 		{
 			// Complexity: O(1)
 			if (_size == 1)
 			{
-				_sentinel->left = new_node;
-				_sentinel->right = new_node;
+				_header.left = new_node;
+				_header.right = new_node;
 				return;
 			}
-			if (_comp(_key_of(new_node->value), _key_of(_sentinel->left->value)))
-				_sentinel->left = new_node;
-			if (_comp(_key_of(_sentinel->right->value), _key_of(new_node->value)))
-				_sentinel->right = new_node;
+			if (_comp(_key_of(new_node->value), _key_of(_header.left->value)))
+				_header.left = new_node;
+			if (_comp(_key_of(_header.right->value), _key_of(new_node->value)))
+				_header.right = new_node;
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
 		void
-		rbtree<Key,T,KeyOfValue,Compare,Allocator>::update_sentinel()
+		rbtree<Key,T,KeyOfValue,Compare,Allocator>::update_header()
 		{
-			// Complexity: O(1)
-			node_pointer tmp = _root;
-			while (tmp != _sentinel && tmp->left != _sentinel)
-				tmp = tmp->left;
-			_sentinel->left = tmp;
-			tmp = _root;
-			while (tmp != _sentinel && tmp->right != _sentinel)
-				tmp = tmp->right;
-			_sentinel->right = tmp;
+			// Complexity: O(log(N))
+			_header.left = minimum(_root);
+			_header.right = maximum(_root);
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -974,33 +961,15 @@ namespace ft
 		{
 			// Complexity: O(1)
 			node_pointer tmp = _node_alloc.allocate(1);
-			detail::MemoryGuard<rbtree_node<T>, node_allocator> guard(_node_alloc);
+			detail::MemoryGuard<node_type, node_allocator> guard(_node_alloc);
 			guard.push(tmp, 1);
-			tmp->left = _sentinel;
-			tmp->right = _sentinel;
+			tmp->left = 0;
+			tmp->right = 0;
 			tmp->parent = 0;
 			tmp->color = RED;
 			_alloc.construct(&tmp->value, value);
 			guard.release();
 			return tmp;
-		}
-
-		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
-		void
-		rbtree<Key,T,KeyOfValue,Compare,Allocator>::init_sentinel()
-		{
-			// Complexity: O(1)
-			node_pointer tmp = _node_alloc.allocate(1);
-			detail::MemoryGuard<rbtree_node<T>, node_allocator> guard(_node_alloc);
-			guard.push(tmp, sizeof(rbtree_node<T>));
-			_node_alloc.construct(tmp, node_type(BLACK, value_type()));
-			tmp->left = tmp;
-			tmp->right = tmp;
-			tmp->parent = 0;
-			tmp->color = BLACK;
-			_sentinel = tmp;
-			_root = _sentinel;
-			guard.release();
 		}
 
 		template <class Key, class T, class KeyOfValue, class Compare, class Allocator>
@@ -1010,9 +979,7 @@ namespace ft
 			vector<size_t> black_counts;
 			queue<node_pointer> q;
 			queue<node_pointer> leafs;
-			if (_sentinel->color != BLACK)
-				return false;
-			if (_root != _sentinel)
+			if (_root)
 				q.push(_root);
 			else
 				return true;
@@ -1020,11 +987,11 @@ namespace ft
 			{
 				node_pointer node = q.front();
 				q.pop();
-				if (node->left != _sentinel)
+				if (node->left)
 					q.push(node->left);
-				if (node->right != _sentinel)
+				if (node->right)
 					q.push(node->right);
-				if (node->left == _sentinel || node->right == _sentinel)
+				if (!node->left || !node->right)
 					leafs.push(node);
 			}
 			while (!leafs.empty())

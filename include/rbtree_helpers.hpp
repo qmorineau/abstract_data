@@ -8,69 +8,67 @@ namespace ft
 	namespace detail
 	{
 		template <typename T>
-		static rbtree_node<T>* minimum(rbtree_node<T>* n, rbtree_node<T>* nil)
+		static rbtree_node_value<T>* minimum(rbtree_node_value<T>* n)
 		{
-			while (n->left != nil)
+			while (n && n->left)
 				n = n->left;
 			return n;
 		}
 
 		template <typename T>
-		static rbtree_node<T>* maximum(rbtree_node<T>* n, rbtree_node<T>* nil)
+		static rbtree_node_value<T>* maximum(rbtree_node_value<T>* n)
 		{
-			while (n->right != nil)
+			while (n && n->right)
 				n = n->right;
 			return n;
 		}
 
 		template <typename T>
-		static rbtree_node<T>* prev(rbtree_node<T>* n, rbtree_node<T>* nil)
+		static rbtree_node_value<T>* prev(const rbtree_node_value<T>* n, const rbtree_node_base<T>* h)
 		{
-			if (n == nil)
-				n = n->right;	
-			else if (n->left != nil)
+			rbtree_node_value<T>* ret = 0;
+			if (!n)
+				ret = h->right;
+			else if (n->left)
 			{
-				n = n->left;
-				while (n->right != nil)
-					n = n->right;
+				ret = n->left;
+				while (ret->right)
+					ret = ret->right;
 			}
 			else
 			{
-				rbtree_node<T>*	old = n;
-				n = n->parent;
-				while (n && n->left == old)
+				const rbtree_node_value<T>* old = n;
+				ret = n->parent;
+				while (ret && ret->left == old)
 				{
-					old = n;
-					n = n->parent;
+					old = ret;
+					ret = ret->parent;
 				}
-				if (!n)
-					n = nil;
 			}
-			return n;
+			return ret;
 		}
 
 		template <typename T>
-		static rbtree_node<T>* next(rbtree_node<T>* n, rbtree_node<T>* nil)
+		static rbtree_node_value<T>* next(rbtree_node_value<T>* n)
 		{
-			if (n->right != nil)
+			rbtree_node_value<T>* ret = 0;
+			if (n->right)
 			{
-				n = n->right;
-				while (n->left != nil)
-					n = n->left;
+				ret = n->right;
+				while (ret->left)
+					ret = ret->left;
 			}
 			else
 			{
-				rbtree_node<T>*	old = n;
-				n = n->parent;
-				while (n && n->right == old)
+				rbtree_node_value<T>* old = n;
+				ret = n->parent;
+				while (ret && ret->right == old)
 				{
-					old = n;
-					n = n->parent;
+					old = ret;
+					ret = ret->parent;
 				}
-				if (!n)
-					n = nil;
 			}
-			return n;
+			return ret;
 		}
 	}
 }
