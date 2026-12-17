@@ -125,8 +125,47 @@ struct bench_resize
 {
 	static void run(const std::string& name)
     {
-        (void) name;
-		// todo
+		typedef typename C::value_type value_type;
+		size_t iter = 100;
+		size_t size = 10000;
+		{
+        	TimerAccum t(name + "::resize() smaller");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					value_type value = generate_value<C>(i);
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					{
+						Accum acc(*t);
+						c.resize(size / 2, value);
+					}
+					touch(c);
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
+		{
+	        TimerAccum t(name + "::resize() larger");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					value_type value = generate_value<C>(i);
+					C c;
+					do_not_optimize(&c);
+					{
+						Accum acc(*t);
+						c.resize(size, value);
+					}
+					touch(c);
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
 	}
 };
 
