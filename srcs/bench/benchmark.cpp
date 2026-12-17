@@ -136,12 +136,12 @@ int main()
 	// benchmark_sequence_container<ns::list>("list");
 	// benchmark_sequence_container<ns::deque>("deque");
 	
-	// benchmark_stack<ns::stack>("stack");
+	benchmark_stack<ns::stack>("stack");
 	// benchmark_queue<ns::queue>("queue");
 	// benchmark_container_adaptator<ns::priority_queue>("priority_queue");
 
 	// benchmark_map_associative_container<ns::map>("map");
 	// benchmark_map_associative_container<ns::multimap>("multimap");
 	// benchmark_set_associative_container<ns::set>("set");
-	benchmark_set_associative_container<ns::multiset>("multiset");
+	// benchmark_set_associative_container<ns::multiset>("multiset");
 }

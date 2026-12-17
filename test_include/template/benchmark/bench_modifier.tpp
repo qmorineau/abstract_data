@@ -529,7 +529,7 @@ void bench_modifier(const std::string& name)
     RUN_BENCH_IF(has_insert, bench_insert_value, C, name);
     RUN_BENCH_IF(has_insert, bench_insert_n_value, C, name);
     RUN_BENCH_IF(has_insert, bench_insert_it, C, name);
-	// RUN_BENCH_IF(has_pair_associative_insert, bench_pair_associative_insert_value, C, name);
+	RUN_BENCH_IF(has_pair_associative_insert, bench_pair_associative_insert_value, C, name);
 	RUN_BENCH_IF(has_pair_associative_insert, bench_associative_insert_pos, C, name);
 	RUN_BENCH_IF(has_pair_associative_insert, bench_associative_insert_it, C, name);
 	RUN_BENCH_IF(has_associative_insert, bench_associative_insert_value, C, name);
@@ -537,9 +537,9 @@ void bench_modifier(const std::string& name)
 	RUN_BENCH_IF(has_associative_insert, bench_associative_insert_it, C, name);
     RUN_BENCH_IF(has_erase, bench_erase_pos, C, name);
     RUN_BENCH_IF(has_erase, bench_erase_it, C, name);
-	// RUN_IF(has_associative_erase, bench_associative_erase_pos, Container);
-	// RUN_IF(has_associative_erase, bench_associative_erase_key, Container);
-	// RUN_IF(has_associative_erase, bench_associative_erase_it, Container);
+	RUN_BENCH_IF(has_associative_erase, bench_associative_erase_pos, C, name);
+	RUN_BENCH_IF(has_associative_erase, bench_associative_erase_key, C, name);
+	RUN_BENCH_IF(has_associative_erase, bench_associative_erase_it, C, name);
     RUN_BENCH_IF(has_swap, bench_swap, C, name);
     RUN_BENCH_IF(has_clear, bench_clear, C, name);
 }
