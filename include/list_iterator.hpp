@@ -18,11 +18,11 @@ namespace ft
 				typedef T 							value_type;
 				typedef ptrdiff_t					difference_type;
 				typedef bidirectional_iterator_tag	iterator_category;
-				typedef list_node<T>*				node_pointer;
+				typedef list_node_base<T>*			node_pointer;
 
 				// construct / destruct / copy
 				list_iterator(void);
-				list_iterator(list_node<T>* p);
+				list_iterator(node_pointer p);
 				template <class T2, class Pointer2, class Reference2>
 				list_iterator(const list_iterator<T2, Pointer2, Reference2>& other);
 				~list_iterator();

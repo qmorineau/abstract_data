@@ -54,14 +54,14 @@ namespace ft
 		typename list_iterator<T, Pointer, Reference>::reference
 		list_iterator<T, Pointer, Reference>::operator*(void) const
 		{
-			return _current->value;
+			return to_node_value<T>(*_current).value;
 		}
 
 		template <class T, class Pointer, class Reference>
 		typename list_iterator<T, Pointer, Reference>::pointer
 		list_iterator<T, Pointer, Reference>::operator->(void) const
 		{
-			return &_current->value;
+			return &to_node_value<T>(_current).value;
 		}
 
 		// ====== Bidirectional Iterator ======
