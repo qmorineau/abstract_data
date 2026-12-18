@@ -66,7 +66,6 @@ struct bench_size
 					{
 						size_type ret = c.size();
 						do_not_optimize(&ret);
-						clobber();
 					}
 				}
 				t.addIterations(iter);
@@ -85,7 +84,6 @@ struct bench_size
 					{
 						size_type ret = c.size();
 						do_not_optimize(&ret);
-						clobber();
 					}
 				}
 				t.addIterations(iter);
