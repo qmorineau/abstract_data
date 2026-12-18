@@ -8,9 +8,9 @@ inline void do_not_optimize(const T* p)
     __asm__ __volatile__("" : : "r"(p) : "memory");
 }
 template <typename T>
-inline void do_not_optimize(const T& r)
+inline void do_not_optimize(const T& value)
 {
-    do_not_optimize(&r);
+    __asm__ __volatile__("" : : "g"(value) : "memory");
 }
 // force compiler to consider memory could've been change
 inline void clobber()
