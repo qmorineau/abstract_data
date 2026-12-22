@@ -93,7 +93,19 @@ namespace ft
 		// Complexity: O(size()) and O(x.size())
 		if (this != &x)
 		{
-			assign(x.begin(), x.end());
+			iterator it = begin();
+			iterator first = x.begin();
+			iterator last = x.end();
+			while (first != last && it != end())
+			{
+				*it = *first;
+				++it;
+				++first;
+			}
+			if (first == last)
+				erase(it, end());
+			else
+				insert(end(), first, last);
 		}
 		return *this;
 	}
@@ -507,7 +519,16 @@ namespace ft
 		size_type before = index;
 		size_type after = _size - index - (last - first);
 
-		if (before < after)
+		if (first == begin())
+		{
+			if (last == end())
+				clear();
+			else
+				erase_front(first, last);
+		}
+		else if (last == end())
+			erase_back(first, last);
+		else if (before < after)
 			erase_front(first, last);
 		else
 			erase_back(first, last);
