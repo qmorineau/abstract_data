@@ -519,7 +519,16 @@ namespace ft
 		size_type before = index;
 		size_type after = _size - index - (last - first);
 
-		if (before < after)
+		if (first == begin())
+		{
+			if (last == end())
+				clear();
+			else
+				erase_front(first, last);
+		}
+		else if (last == end())
+			erase_back(first, last);
+		else if (before < after)
 			erase_front(first, last);
 		else
 			erase_back(first, last);
