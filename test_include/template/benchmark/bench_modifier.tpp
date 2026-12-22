@@ -415,25 +415,70 @@ struct bench_erase_it
     {
 		typedef typename C::iterator iterator;
         size_t size = 1000;
-		TimerAccum t(name + "::erase(it first, it last)");
-		do
 		{
-			for (size_t i = 1; i < size; ++i)
+
+			TimerAccum t(name + "::erase(it first, it last) full");
+			do
 			{
-				C c = fill_n<C>(size);
-				do_not_optimize(&c);
-				iterator first = c.begin();
-				iterator last = c.end();
+				for (size_t i = 1; i < size; ++i)
 				{
-					Accum acc(*t);
-					c.erase(first, last);
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					iterator first = c.begin();
+					iterator last = c.end();
+					{
+						Accum acc(*t);
+						c.erase(first, last);
+					}
+					touch(c);
+					clobber();
 				}
-				touch(c);
-				clobber();
-			}
-			t.addIterations(size);
-		} while (!t.isEnoughTime());
-    }
+				t.addIterations(size);
+			} while (!t.isEnoughTime());
+		}
+		{
+			TimerAccum t(name + "::erase(it first, it last) front");
+			do
+			{
+				for (size_t i = 1; i < size; ++i)
+				{
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					iterator first = c.begin();
+					iterator last = c.begin();
+					std::advance(last, size / 2);
+					{
+						Accum acc(*t);
+						c.erase(first, last);
+					}
+					touch(c);
+					clobber();
+				}
+				t.addIterations(size);
+			} while (!t.isEnoughTime());
+		}
+		{
+			TimerAccum t(name + "::erase(it first, it last) back");
+			do
+			{
+				for (size_t i = 1; i < size; ++i)
+				{
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					iterator first = c.begin();
+					std::advance(first, size / 2);
+					iterator last = c.end();
+					{
+						Accum acc(*t);
+						c.erase(first, last);
+					}
+					touch(c);
+					clobber();
+				}
+				t.addIterations(size);
+			} while (!t.isEnoughTime());
+		}
+	}
 };
 
 template <class C>
@@ -522,6 +567,8 @@ struct bench_clear
 template <class C>
 void bench_modifier(const std::string& name)
 {
+	    RUN_BENCH_IF(has_erase, bench_erase_it, C, name);
+		return;
     RUN_BENCH_IF(has_push_front, bench_push_front, C, name);
     RUN_BENCH_IF(has_pop_front, bench_pop_front, C, name);
     RUN_BENCH_IF(has_push_back, bench_push_back, C, name);

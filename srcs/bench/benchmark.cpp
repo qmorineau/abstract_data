@@ -3,6 +3,8 @@
 template <class C>
 static void bench_unit(const std::string name)
 {
+		bench_modifier<C>(name);
+		return;
 	bench_common<C>(name);
 	bench_element_access<C>(name);
 	bench_iterators<C>(name);
