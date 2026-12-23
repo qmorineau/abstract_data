@@ -6,8 +6,31 @@ struct bench_splice_list
 {
 	static void run(const std::string& name)
     {
-        (void) name;
-		// todo
+		typedef typename C::value_type value_type;
+		typedef typename C::iterator iterator;
+		size_t iter = 1000;
+		size_t size = 10;
+		{
+			TimerAccum t(name + "::splice(pos, list)");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					value_type v = generate_value<C>(i);
+					C other(size, v);
+					do_not_optimize(&other);
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					iterator pos = c.begin();
+					{
+						Accum acc(*t);
+						c.splice(pos, other);
+					}
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
 	}
 };
 
@@ -16,8 +39,52 @@ struct bench_splice_elem
 {
 	static void run(const std::string& name)
     {
-        (void) name;
-		// todo
+		typedef typename C::value_type value_type;
+		typedef typename C::iterator iterator;
+		size_t iter = 1000;
+		size_t size = 10;
+		{
+			TimerAccum t(name + "::splice(pos, list, it) different list");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					value_type v = generate_value<C>(i);
+					C other(1, v);
+					do_not_optimize(&other);
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					iterator pos = c.begin();
+					iterator it = other.begin();
+					{
+						Accum acc(*t);
+						c.splice(pos, other, it);
+					}
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
+		{
+			TimerAccum t(name + "::splice(pos, list, it) same list");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					iterator pos = c.begin();
+					iterator it = c.begin();
+					std::advance(it, size / 2);
+					{
+						Accum acc(*t);
+						c.splice(pos, c, it);
+					}
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
 	}
 };
 
@@ -26,8 +93,55 @@ struct bench_splice_it
 {
 	static void run(const std::string& name)
     {
-        (void) name;
-		// todo
+		typedef typename C::value_type value_type;
+		typedef typename C::iterator iterator;
+		size_t iter = 1000;
+		size_t size = 10;
+		{
+			TimerAccum t(name + "::splice(pos, list, first, last) different list");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					value_type v = generate_value<C>(i);
+					C other(size, v);
+					do_not_optimize(&other);
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					iterator pos = c.begin();
+					iterator first = other.begin();
+					iterator last = other.end();
+					{
+						Accum acc(*t);
+						c.splice(pos, other, first, last);
+					}
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
+		{
+			TimerAccum t(name + "::splice(pos, list, first, last) same list");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					iterator pos = c.begin();
+					iterator first = c.begin();
+					std::advance(first, size / 3);
+					iterator last = first;
+					std::advance(last, size / 3);
+					{
+						Accum acc(*t);
+						c.splice(pos, c, first, last);
+					}
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
 	}
 };
 
@@ -117,8 +231,10 @@ struct bench_sort
 			{
 				C c(v.begin(), v.end());
 				do_not_optimize(&c);
-				Accum acc(*t);
-				c.sort();
+				{
+					Accum acc(*t);
+					c.sort();
+				}
 				clobber();
 			}
 			t.addIterations(100);

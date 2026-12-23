@@ -172,8 +172,66 @@ struct bench_reserve
 {
 	static void run(const std::string& name)
     {
-        (void) name;
-		// todo
+		size_t iter = 100;
+		size_t size = 1000;
+		{
+			TimerAccum t(name + "::reserve() less than capacity");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					{
+						Accum acc(*t);
+						c.reserve(size);
+					}
+					touch(c);
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
+		{
+			C c = fill_n<C>(size);
+			do_not_optimize(&c);
+	        TimerAccum t(name + "::reserve() +1 more than capacity");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					{
+						Accum acc(*t);
+						c.reserve(size + 1);
+					}
+					touch(c);
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
+		{
+			C c = fill_n<C>(size);
+			do_not_optimize(&c);
+	        TimerAccum t(name + "::reserve() 1000x more than capacity");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					C c = fill_n<C>(size);
+					do_not_optimize(&c);
+					{
+						Accum acc(*t);
+						c.reserve(size * 1000);
+					}
+					touch(c);
+					clobber();
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
 	}
 };
 
