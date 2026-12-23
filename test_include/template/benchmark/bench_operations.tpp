@@ -277,8 +277,44 @@ struct bench_lower_bound
 {
 	static void run(const std::string& name)
     {
-        (void) name;
-		// todo
+		typedef typename C::key_type key_type;
+		typedef typename C::iterator iterator;
+		typedef typename C::const_iterator const_iterator;
+		size_t iter = 10000;
+		size_t size = 10000;
+		std::vector<key_type> keys;
+		for (size_t i = 0; i < iter; ++i)
+			keys.push_back(new_value<key_type>(i));
+		C c = fill_n<C>(size);
+		do_not_optimize(&c);
+		const C& const_c = c;
+		do_not_optimize(&const_c);
+		{
+			TimerAccum t(name + "::lower_bound(key_type)");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					Accum acc(*t);
+					iterator ret = c.lower_bound(keys[i]);
+					do_not_optimize(&ret);
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
+		{
+			TimerAccum t(name + "::lower_bound(key_type) const");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					Accum acc(*t);
+					const_iterator ret = const_c.lower_bound(keys[i]);
+					do_not_optimize(&ret);
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
 	}
 };
 
@@ -287,8 +323,44 @@ struct bench_upper_bound
 {
 	static void run(const std::string& name)
     {
-        (void) name;
-		// todo
+		typedef typename C::key_type key_type;
+		typedef typename C::iterator iterator;
+		typedef typename C::const_iterator const_iterator;
+		size_t iter = 10000;
+		size_t size = 10000;
+		std::vector<key_type> keys;
+		for (size_t i = 0; i < iter; ++i)
+			keys.push_back(new_value<key_type>(i));
+		C c = fill_n<C>(size);
+		do_not_optimize(&c);
+		const C& const_c = c;
+		do_not_optimize(&const_c);
+		{
+			TimerAccum t(name + "::upper_bound(key_type)");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					Accum acc(*t);
+					iterator ret = c.upper_bound(keys[i]);
+					do_not_optimize(&ret);
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
+		{
+			TimerAccum t(name + "::upper_bound(key_type) const");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					Accum acc(*t);
+					const_iterator ret = const_c.upper_bound(keys[i]);
+					do_not_optimize(&ret);
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
 	}
 };
 
@@ -297,8 +369,44 @@ struct bench_equal_range
 {
 	static void run(const std::string& name)
     {
-        (void) name;
-		// todo
+		typedef typename C::key_type key_type;
+		typedef typename C::iterator iterator;
+		typedef typename C::const_iterator const_iterator;
+		size_t iter = 10000;
+		size_t size = 10000;
+		std::vector<key_type> keys;
+		for (size_t i = 0; i < iter; ++i)
+			keys.push_back(new_value<key_type>(i));
+		C c = fill_n<C>(size);
+		do_not_optimize(&c);
+		const C& const_c = c;
+		do_not_optimize(&const_c);
+		{
+			TimerAccum t(name + "::equal_range(key_type)");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					Accum acc(*t);
+					ns::pair<iterator, iterator> ret = c.equal_range(keys[i]);
+					do_not_optimize(&ret);
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
+		{
+			TimerAccum t(name + "::equal_range(key_type) const");
+			do
+			{
+				for (size_t i = 0; i < iter; ++i)
+				{
+					Accum acc(*t);
+					ns::pair<const_iterator, const_iterator> ret = const_c.equal_range(keys[i]);
+					do_not_optimize(&ret);
+				}
+				t.addIterations(iter);
+			} while (!t.isEnoughTime());
+		}
 	}
 };
 
