@@ -137,7 +137,6 @@ int main()
 	benchmark_sequence_container<ns::vector>("vector");
 	benchmark_sequence_container<ns::list>("list");
 	benchmark_sequence_container<ns::deque>("deque");
-
 	benchmark_stack<ns::stack>("stack");
 	benchmark_queue<ns::queue>("queue");
 	// benchmark_container_adaptator<ns::priority_queue>("priority_queue");
