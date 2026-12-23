@@ -92,18 +92,20 @@ namespace ft
 			void sort(Compare comp);
 			void reverse();
 		private:
-			typedef detail::list_node<T>									node_type;
+			typedef detail::list_node_base<T>								node_type;
 			typedef node_type*												node_pointer;
-			typedef typename Allocator::template rebind<node_type>::other	node_allocator;
+			typedef detail::list_node_value<T>								node_value;
+			typedef node_value*												node_value_pointer;		
+			typedef typename Allocator::template rebind<node_value>::other	node_allocator;
 
 			allocator_type	_allocator;
 			node_allocator	_node_alloc;
-			node_pointer	_sentinel;
+			node_type		_sentinel;
 			size_type		_size;
 
 			void init_sentinel();
 			template <class Compare>
-			static void mergeSort(list<T,Allocator>& l, Compare comp);
+			static void merge_sort(list<T,Allocator>& l, Compare comp);
 	};
 	// non-members
 	template <class T, class Allocator>
@@ -120,8 +122,7 @@ namespace ft
 	bool operator<=(const list<T,Allocator>& x, const list<T,Allocator>& y);
 	// specialized algorithms:
 	template <class T, class Allocator>
-	void swap(list<T,Allocator>& x, list<T,Allocator>& y);
-			
+	void swap(list<T,Allocator>& x, list<T,Allocator>& y);			
 }
 
 #include "list.tpp"

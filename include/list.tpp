@@ -28,7 +28,6 @@ namespace ft
 		catch(...)
 		{
 			clear();
-			_node_alloc.deallocate(_sentinel, 1);
 			throw;
 		}
 	}
@@ -51,7 +50,6 @@ namespace ft
 		catch(...)
 		{
 			clear();
-			_node_alloc.deallocate(_sentinel, 1);
 			throw ;
 		}
 	}
@@ -69,7 +67,6 @@ namespace ft
 		catch(...)
 		{
 			clear();
-			_node_alloc.deallocate(_sentinel, 1);
 			throw ;
 		}
 	}
@@ -79,7 +76,6 @@ namespace ft
 	{
 		// Complexity: O(size())
 		clear();
-		_node_alloc.deallocate(_sentinel, 1);
 	}
 
 	// =====================
@@ -153,7 +149,7 @@ namespace ft
 	list<T, Allocator>::begin()
 	{
 		// Complexity: O(1)
-		return iterator(_sentinel->next);
+		return iterator(_sentinel.next);
 	}
 
 	template <class T, class Allocator>
@@ -161,7 +157,7 @@ namespace ft
 	list<T, Allocator>::begin() const
 	{
 		// Complexity: O(1)
-		return const_iterator(_sentinel->next);
+		return const_iterator(_sentinel.next);
 	}
 
 	template <class T, class Allocator>
@@ -169,7 +165,7 @@ namespace ft
 	list<T, Allocator>::end()
 	{
 		// Complexity: O(1)
-		return iterator(_sentinel);
+		return iterator(&_sentinel);
 	}
 
 	template <class T, class Allocator>
@@ -177,7 +173,7 @@ namespace ft
 	list<T, Allocator>::end() const
 	{
 		// Complexity: O(1)
-		return const_iterator(_sentinel);
+		return const_iterator(const_cast<node_pointer>(&_sentinel));
 	}
 
 	template <class T, class Allocator>
@@ -336,8 +332,8 @@ namespace ft
 		// Complexity: O(1)
 		node_pointer prev = position.base()->prev;
 		node_pointer next = position.base();
-		node_pointer new_node = _node_alloc.allocate(1);
-		detail::MemoryGuard<node_type, node_allocator> guard(_node_alloc);
+		node_value_pointer new_node = _node_alloc.allocate(1);
+		detail::MemoryGuard<node_value, node_allocator> guard(_node_alloc);
 		guard.push(new_node, 1);
 		_allocator.construct(&new_node->value, x);
 		guard.release();
@@ -376,12 +372,13 @@ namespace ft
 	list<T, Allocator>::erase(iterator position)
 	{
 		// Complexity: O(1)
-		node_pointer to_destroy = position.base();
-		iterator ret = iterator(to_destroy->next);
-		to_destroy->next->prev = to_destroy->prev;
-		to_destroy->prev->next = to_destroy->next;
-		_allocator.destroy(&to_destroy->value);
-		_node_alloc.deallocate(to_destroy, 1);
+		node_pointer base = position.base();
+		node_value& to_destroy = detail::to_node_value(*base);
+		iterator ret = iterator(to_destroy.next);
+		to_destroy.next->prev = to_destroy.prev;
+		to_destroy.prev->next = to_destroy.next;
+		_allocator.destroy(&to_destroy.value);
+		_node_alloc.deallocate(&to_destroy, 1);
 		--_size;
 		return ret;
 	}
@@ -404,7 +401,30 @@ namespace ft
 		ft::swap(_allocator, other._allocator);
 		ft::swap(_node_alloc, other._node_alloc);
 		ft::swap(_size, other._size);
-		ft::swap(_sentinel, other._sentinel);
+
+		ft::swap(_sentinel.prev, other._sentinel.prev);
+		ft::swap(_sentinel.next, other._sentinel.next);
+
+		if (_size == 0)
+		{
+			_sentinel.prev = &_sentinel;
+			_sentinel.next = &_sentinel;
+		}
+		else
+		{
+			_sentinel.prev->next = &_sentinel;
+			_sentinel.next->prev = &_sentinel;
+		}
+		if (other._size == 0)
+		{
+			other._sentinel.prev = &other._sentinel;
+			other._sentinel.next = &other._sentinel;
+		}
+		else
+		{
+			other._sentinel.prev->next = &other._sentinel;
+			other._sentinel.next->prev = &other._sentinel;
+		}
 	}
 
 	template <class T, class Allocator>
@@ -415,13 +435,14 @@ namespace ft
 		iterator it = begin();
 		while (it != end())
 		{
-			node_pointer to_destroy = (it++).base();
-			_allocator.destroy(&to_destroy->value);
-			_node_alloc.deallocate(to_destroy, 1);
+			node_pointer base = (it++).base();
+			node_value& to_destroy = detail::to_node_value(*base);
+			_allocator.destroy(&to_destroy.value);
+			_node_alloc.deallocate(&to_destroy, 1);
 			--_size;
 		}
-		_sentinel->prev = _sentinel;
-		_sentinel->next = _sentinel;
+		_sentinel.prev = &_sentinel;
+		_sentinel.next = &_sentinel;
 	}
 
 	// =====================
@@ -608,7 +629,7 @@ namespace ft
 	{
 		// Complexity: N = size() 
 		//		comparaison: approximately N⋅log(N)
-		mergeSort(*this, less<T>());
+		merge_sort(*this, less<T>());
 	}
 
 	template <class T, class Allocator>
@@ -618,7 +639,7 @@ namespace ft
 	{
 		// Complexity: N = size() 
 		//		comparaison comp: approximately N⋅log(N)
-		mergeSort(*this, comp);
+		merge_sort(*this, comp);
 	}
 
 	template <class T, class Allocator>
@@ -626,13 +647,13 @@ namespace ft
 	list<T, Allocator>::reverse()
 	{
 		// Complexity: O(size())
-		node_pointer current = _sentinel;
+		node_pointer current = &_sentinel;
 		do
 		{
 			ft::swap(current->prev, current->next);
 			current = current->prev;
 		}
-		while (current != _sentinel);
+		while (current != &_sentinel);
 	}
 
 	// =====================
@@ -643,15 +664,14 @@ namespace ft
 	void
 	list<T, Allocator>::init_sentinel()
 	{
-		_sentinel = _node_alloc.allocate(1);
-		_sentinel->prev = _sentinel;
-		_sentinel->next = _sentinel;
+		_sentinel.prev = &_sentinel;
+		_sentinel.next = &_sentinel;
 	}
 
 	template <class T, class Allocator>
 	template <class Compare>
 	void
-	list<T, Allocator>::mergeSort(list<T,Allocator>& l, Compare comp)
+	list<T, Allocator>::merge_sort(list<T,Allocator>& l, Compare comp)
 	{
 		if (l.size() < 2)
 			return ;
@@ -660,8 +680,8 @@ namespace ft
 			++middle;
 		list<T, Allocator> right;
 		right.splice(right.begin(), l, middle, l.end());
-		mergeSort(l, comp);
-		mergeSort(right, comp);
+		merge_sort(l, comp);
+		merge_sort(right, comp);
 		l.merge(right, comp);
 	}
 
